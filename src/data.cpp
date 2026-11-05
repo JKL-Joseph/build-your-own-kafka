@@ -1,8 +1,47 @@
 #include "../include/data.h"
-
 void append_uint32(std::vector<uint8_t>& data, uint32_t value) {
     data.push_back((value >> 24) & 0xff);
     data.push_back((value >> 16) & 0xff);
     data.push_back((value >> 8) & 0xff);
     data.push_back((value) & 0xff);
+}
+
+bool send_all(int sockfd, const uint8_t* buffer, size_t length) { 
+    ssize_t sent = 0;
+    while (sent < length) {
+        ssize_t n = send(sockfd, buffer + sent, length - sent, 0);
+        if (n < 0) {
+            if (errno == EINTR) {
+                continue;
+            }
+            std::cerr << "send error: " << strerror(errno) << std::endl;
+            return false;
+        }
+        if (n == 0) {
+            std::cerr << "send error: peer closed connection" << std::endl;
+            return false;
+        }
+        sent += n;
+    }
+    return true;
+}
+
+bool recv_all(int fd, uint8_t *buffer, size_t length) { 
+    size_t received = 0;
+    while (received < length) { 
+        ssize_t n = recv(fd, buffer + received, length - received, 0);
+        if (n < 0) {
+            if (errno == EINTR) {
+                continue;
+            }
+            std::cerr << "recv error: " << strerror(errno) << std::endl;
+            return false;
+        }
+        if (n == 0) {
+            std::cerr << "connection closed" << std::endl;
+            return false;
+        }
+        received += n;
+    }
+    return true;
 }

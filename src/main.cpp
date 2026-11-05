@@ -59,29 +59,25 @@ int main(int argc, char* argv[]) {
     int client_fd = accept(server_fd, reinterpret_cast<struct sockaddr*>(&client_addr), &client_addr_len);
     std::cout << "Client connected\n";
     
+    std::array<uint8_t, 4> message_size_received;
+    std::array<uint8_t, 2> request_api_key_received;
+    std::array<uint8_t, 2> request_api_api_version_received;
+    std::array<uint8_t, 4> correlation_id_received;
+
+    recv_all(client_fd, message_size_received.data(), message_size_received.size());
+    recv_all(client_fd, request_api_key_received.data(), request_api_key_received.size());
+    recv_all(client_fd, request_api_api_version_received.data(), request_api_api_version_received.size());
+    recv_all(client_fd, correlation_id_received.data(), correlation_id_received.size());
+
     uint32_t message_size = 1;
     uint32_t correlation_id = 7;
     std::vector<uint8_t> response;
     response.reserve(8);
     append_uint32(response, message_size);
-    append_uint32(response, correlation_id);
-
-    ssize_t sent = 0;
-    while (sent < response.size()) {
-        ssize_t n = send(client_fd, response.data() + sent, response.size() - sent, 0);
-        if (n < 0) {
-            if (errno == EINTR) {
-                continue;
-            }
-            std::cerr << "send() failed: " << strerror(errno) << std::endl;
-            break;
-        }
-        if (n == 0) {
-            std::cerr << "send() returned zero" << std::endl;
-            break;
-        }
-        sent += n;
-    }
+    // append_uint32(response, correlation_id);
+    response.insert(response.end(), correlation_id_received.begin(), correlation_id_received.end());
+    send_all(client_fd, response.data(), response.size());
+    
     close(client_fd);
 
     close(server_fd);
