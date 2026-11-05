@@ -61,7 +61,8 @@ int main(int argc, char* argv[]) {
     
     uint32_t message_size = 1;
     uint32_t correlation_id = 7;
-    std::vector<uint8_t> response.reserve(4 + 4);
+    std::vector<uint8_t> response;
+    response.reserve(8);
     append_uint32(response, message_size);
     append_uint32(response, correlation_id);
 
