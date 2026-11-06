@@ -83,7 +83,7 @@ int main(int argc, char* argv[]) {
     std::vector<uint8_t> response;
     // 1 message size
     int32_t message_size;
-    append_big_endian<uint32_t>(response, message_size);
+    // append_big_endian<uint32_t>(response, message_size);
 
     // 2 header: correlation_id (only)
     
