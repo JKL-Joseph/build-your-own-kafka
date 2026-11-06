@@ -109,6 +109,7 @@ int main(int argc, char* argv[]) {
 
     // build the response
     message_size = api_versions_response_body.size() + 4;
+    std::cout << "message size:"<< message_size << std::endl;
     append_big_endian<int32_t>(response, message_size);
     response.insert(response.end(), correlation_id_received.begin(), correlation_id_received.end());
     response.insert(response.end(), api_versions_response_body.begin(), api_versions_response_body.end());
