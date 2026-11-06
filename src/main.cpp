@@ -82,7 +82,8 @@ int main(int argc, char* argv[]) {
     
     std::vector<uint8_t> response;
     response.reserve(10);
-    append_uint32(response, message_size);
+    // append_uint32(response, message_size);
+    append_big_endian(response, message_size);
     response.insert(response.end(), correlation_id_received.begin(), correlation_id_received.end());
     response.push_back((static_cast<uint8_t>(error_code) >> 8) &  0xFF);
     response.push_back((static_cast<uint8_t>(error_code)) &  0xFF);
