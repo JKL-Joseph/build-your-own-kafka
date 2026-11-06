@@ -1,3 +1,4 @@
+#include <cstdint>
 #include <cstdlib>
 #include <cstring>
 #include <iostream>
@@ -69,13 +70,22 @@ int main(int argc, char* argv[]) {
     recv_all(client_fd, request_api_api_version_received.data(), request_api_api_version_received.size());
     recv_all(client_fd, correlation_id_received.data(), correlation_id_received.size());
 
+    int16_t req_api_version = static_cast<int16_t>(request_api_api_version_received[0]) << 8
+                                | static_cast<int16_t>(request_api_api_version_received[1]);
+
     uint32_t message_size = 1;
     uint32_t correlation_id = 7;
+    int16_t error_code = 0;
+    if (req_api_version > 4 | req_api_version < 0) { 
+        error_code = 35;
+    }
+    
     std::vector<uint8_t> response;
-    response.reserve(8);
+    response.reserve(10);
     append_uint32(response, message_size);
-    // append_uint32(response, correlation_id);
     response.insert(response.end(), correlation_id_received.begin(), correlation_id_received.end());
+    response.push_back((static_cast<uint8_t>(error_code) >> 8) &  0xFF);
+    response.push_back((static_cast<uint8_t>(error_code)) &  0xFF);
     send_all(client_fd, response.data(), response.size());
     
     close(client_fd);
