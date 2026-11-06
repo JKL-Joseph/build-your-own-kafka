@@ -8,6 +8,7 @@
 #include <arpa/inet.h>
 #include <sys/socket.h>
 #include <sys/types.h>
+#include <vector>
 #include "../include/data.h"
 int main(int argc, char* argv[]) {
     // Disable output buffering
@@ -73,7 +74,6 @@ int main(int argc, char* argv[]) {
     int16_t req_api_version = static_cast<int16_t>(request_api_api_version_received[0]) << 8
                                 | static_cast<int16_t>(request_api_api_version_received[1]);
 
-    uint32_t message_size = 1;
     uint32_t correlation_id = 7;
     int16_t error_code = 0;
     if (req_api_version > 4 | req_api_version < 0) { 
@@ -81,12 +81,39 @@ int main(int argc, char* argv[]) {
     }
     
     std::vector<uint8_t> response;
-    response.reserve(10);
+    // 1 message size
+    int32_t message_size;
     append_big_endian<uint32_t>(response, message_size);
+
+    // 2 header: correlation_id (only)
+    
+
+
+    // 3 ApiVersions Response Body
+    // error_code | api_keys | throttle_time_ms | TAG_BUFFER
+    std::vector<uint8_t> api_versions_response_body;
+    // 3.1 error code
+    append_big_endian<int16_t>(api_versions_response_body, error_code);
+    // 3.2 api keys: api_keys array length
+    std::vector<uint8_t> api_keys;
+    append_big_endian<uint8_t>(api_keys, (uint8_t)2);       // api_keys array length
+    append_big_endian<int16_t>(api_keys, (int16_t)(0x12));  // api_key
+    append_big_endian<int16_t>(api_keys, (int16_t)0);       // min_version
+    append_big_endian<int16_t>(api_keys, (int16_t)4);       // max_version
+    append_big_endian<uint8_t>(api_keys, (uint8_t)0);       // tag_buffer
+    api_versions_response_body.insert(api_versions_response_body.end(), api_keys.begin(), api_keys.end());
+    // 4 throttle_time_ms
+    append_big_endian<int32_t>(api_versions_response_body, (int32_t)0);
+    // 5 tag_buffer
+    append_big_endian<uint8_t>(api_versions_response_body, (uint8_t)0);
+
+    // build the response
+    message_size = api_versions_response_body.size() + 4;
+    append_big_endian<int32_t>(response, message_size);
     response.insert(response.end(), correlation_id_received.begin(), correlation_id_received.end());
-    append_big_endian<int16_t>(response, error_code);
-    // response.push_back((static_cast<uint8_t>(error_code) >> 8) &  0xFF);
-    // response.push_back((static_cast<uint8_t>(error_code)) &  0xFF);
+    response.insert(response.end(), api_versions_response_body.begin(), api_versions_response_body.end());
+
+
     send_all(client_fd, response.data(), response.size());
     
     close(client_fd);
