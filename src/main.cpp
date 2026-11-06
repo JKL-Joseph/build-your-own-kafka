@@ -82,7 +82,7 @@ int main(int argc, char* argv[]) {
     
     std::vector<uint8_t> response;
     // 1 message size
-    int32_t message_size;
+    
     // append_big_endian<uint32_t>(response, message_size);
 
     // 2 header: correlation_id (only)
@@ -108,6 +108,10 @@ int main(int argc, char* argv[]) {
     append_big_endian<uint8_t>(api_versions_response_body, (uint8_t)0);
 
     // build the response
+    // 1 message_size
+    // 2 header
+    // 3 body
+    int32_t message_size;
     message_size = api_versions_response_body.size() + 4;
     std::cout << "message size:"<< message_size << std::endl;
     append_big_endian<int32_t>(response, message_size);
