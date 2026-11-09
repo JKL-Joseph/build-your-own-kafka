@@ -97,10 +97,17 @@ int main(int argc, char* argv[]) {
     // 3.2 api keys: api_keys array length
     std::vector<uint8_t> api_keys;
     append_big_endian<uint8_t>(api_keys, (uint8_t)2);       // api_keys array length
+    //      ApiVersions
     append_big_endian<int16_t>(api_keys, (int16_t)(0x12));  // api_key
     append_big_endian<int16_t>(api_keys, (int16_t)0);       // min_version
     append_big_endian<int16_t>(api_keys, (int16_t)4);       // max_version
     append_big_endian<uint8_t>(api_keys, (uint8_t)0);       // tag_buffer
+    //      DescribeTopicPartitions
+    append_big_endian<int16_t>(api_keys, (int16_t)(75));  // api_key
+    append_big_endian<int16_t>(api_keys, (int16_t)0);       // min_version
+    append_big_endian<int16_t>(api_keys, (int16_t)0);       // max_version
+    append_big_endian<uint8_t>(api_keys, (uint8_t)0);       // tag_buffer
+    
     api_versions_response_body.insert(api_versions_response_body.end(), api_keys.begin(), api_keys.end());
     // 4 throttle_time_ms
     append_big_endian<int32_t>(api_versions_response_body, (int32_t)0);
