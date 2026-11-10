@@ -159,7 +159,7 @@ int main(int argc, char* argv[]) {
     //     3 next_cursor
     append_big_endian<int8_t>(deribe_topic_partitions_response_body, (int8_t)-1);
     //     4 tag_buffer
-    // append_big_endian<uint8_t>(deribe_topic_partitions_response_body, (uint8_t)0);
+    append_big_endian<uint8_t>(deribe_topic_partitions_response_body, (uint8_t)0);
 
     // build the response
     // 1 message_size
