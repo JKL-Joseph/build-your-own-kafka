@@ -88,6 +88,7 @@ int main(int argc, char* argv[]) {
         recv_all(client_fd, topic_name_bytes.data(), topic_name_length + 1);
         topic_name = std::string(topic_name_bytes.begin(), topic_name_bytes.end() - 1);
         topic_raw_data.push_back(topic_name_bytes);
+        std::cout << "i: " << i << std::endl;
         std::cout << "topic_name: " << topic_name << std::endl;
     }
     uint8_t tagfield;
