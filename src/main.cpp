@@ -117,7 +117,7 @@ int main(int argc, char* argv[]) {
     append_big_endian<int16_t>(api_versions_response_body, error_code);
     // 3.2 api keys: api_keys array length
     std::vector<uint8_t> api_keys;
-    append_big_endian<uint8_t>(api_keys, (uint8_t)3);       // api_keys array length
+    append_big_endian<uint8_t>(api_keys, (uint8_t)2);       // api_keys array length
     //      ApiVersions
     // append_big_endian<int16_t>(api_keys, (int16_t)(0x12));  // api_key
     // append_big_endian<int16_t>(api_keys, (int16_t)0);       // min_version
