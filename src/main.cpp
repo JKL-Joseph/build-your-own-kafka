@@ -1,3 +1,4 @@
+#include <array>
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
@@ -71,6 +72,21 @@ int main(int argc, char* argv[]) {
     recv_all(client_fd, request_api_api_version_received.data(), request_api_api_version_received.size());
     recv_all(client_fd, correlation_id_received.data(), correlation_id_received.size());
 
+    // receive DescribeTopicPartitions request
+    std::array<uint8_t, 1> req_length;
+    recv_all(client_fd, req_length.data(), req_length.size());
+    std::vector<std::string> request_topic_names;
+    for (int i = 0; i < (int16_t)req_length[0]; i++) {
+        std::string topic_name;
+        uint8_t topic_name_length;
+        recv_all(client_fd, &topic_name_length, sizeof(topic_name_length));
+        std::cout << "topic_name_length: " << (int)topic_name_length << std::endl;
+        std::vector<uint8_t> topic_name_bytes;
+        topic_name_bytes.reserve(topic_name_length + 1);
+        recv_all(client_fd, topic_name_bytes.data(), topic_name_length + 1);
+        topic_name = std::string(topic_name_bytes.begin(), topic_name_bytes.end() - 1);
+        std::cout << "topic_name: " << topic_name << std::endl;
+    }
     int16_t req_api_version = static_cast<int16_t>(request_api_api_version_received[0]) << 8
                                 | static_cast<int16_t>(request_api_api_version_received[1]);
 
@@ -103,7 +119,7 @@ int main(int argc, char* argv[]) {
     append_big_endian<int16_t>(api_keys, (int16_t)4);       // max_version
     append_big_endian<uint8_t>(api_keys, (uint8_t)0);       // tag_buffer
     //      DescribeTopicPartitions
-    append_big_endian<int16_t>(api_keys, (int16_t)(75));  // api_key
+    append_big_endian<int16_t>(api_keys, (int16_t)(75));    // api_key
     append_big_endian<int16_t>(api_keys, (int16_t)0);       // min_version
     append_big_endian<int16_t>(api_keys, (int16_t)0);       // max_version
     append_big_endian<uint8_t>(api_keys, (uint8_t)0);       // tag_buffer
