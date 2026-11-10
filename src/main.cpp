@@ -72,6 +72,31 @@ int main(int argc, char* argv[]) {
     recv_all(client_fd, request_api_api_version_received.data(), request_api_api_version_received.size());
     recv_all(client_fd, correlation_id_received.data(), correlation_id_received.size());
 
+
+    // Read client_id: NULLABLE_STRING (INT16)
+std::array<uint8_t, 2> client_id_length_bytes;
+recv_all(client_fd, client_id_length_bytes.data(), 2);
+
+int16_t client_id_length =
+    (static_cast<uint16_t>(client_id_length_bytes[0]) << 8) |
+    static_cast<uint16_t>(client_id_length_bytes[1]);
+
+std::cout << "client_id_length: " << client_id_length << std::endl;
+
+// Read client_id content
+if (client_id_length > 0) {
+    std::vector<uint8_t> client_id(client_id_length);
+    recv_all(client_fd, client_id.data(), client_id.size());
+}
+
+// Read Header TAG_BUFFER
+uint8_t header_tag_buffer;
+recv_all(client_fd, &header_tag_buffer, 1);
+
+std::cout << "header_tag_buffer: "
+          << (int)header_tag_buffer << std::endl;
+
+
     // receive DescribeTopicPartitions request
     std::array<uint8_t, 1> req_length;
     recv_all(client_fd, req_length.data(), req_length.size());
@@ -83,8 +108,7 @@ int main(int argc, char* argv[]) {
         uint8_t topic_name_length;
         recv_all(client_fd, &topic_name_length, sizeof(topic_name_length));
         std::cout << "topic_name_length: " << (int)topic_name_length << std::endl;
-        std::vector<uint8_t> topic_name_bytes;
-        topic_name_bytes.reserve(topic_name_length + 1);
+        std::vector<uint8_t> topic_name_bytes(topic_name_length + 1);
         recv_all(client_fd, topic_name_bytes.data(), topic_name_length + 1);
         topic_name = std::string(topic_name_bytes.begin(), topic_name_bytes.end() - 1);
         topic_raw_data.push_back(topic_name_bytes);
@@ -143,7 +167,7 @@ int main(int argc, char* argv[]) {
     //     1 throttle_time_ms (INT32)
     append_big_endian<int32_t>(deribe_topic_partitions_response_body, (int32_t)0);
     //     2 topics (COMPACT_ARRAY)
-    append_big_endian<uint8_t>(deribe_topic_partitions_response_body, (uint8_t)topic_raw_data.size()); // length
+    append_big_endian<uint8_t>(deribe_topic_partitions_response_body, (uint8_t)topic_raw_data.size() + 1); // length
     for (auto& topic_raw_data_item : topic_raw_data) { 
         append_big_endian<int16_t>(deribe_topic_partitions_response_body, (int16_t)3); // err_code
         append_big_endian<uint8_t>(deribe_topic_partitions_response_body, (uint8_t)topic_raw_data_item.size() - 1); // topic_name_len
