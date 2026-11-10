@@ -76,6 +76,7 @@ int main(int argc, char* argv[]) {
     std::array<uint8_t, 1> req_length;
     recv_all(client_fd, req_length.data(), req_length.size());
     std::vector<std::string> request_topic_names;
+    std::vector<std::vector<uint8_t>> topic_raw_data;
     for (int i = 0; i < (int16_t)req_length[0]; i++) {
         std::string topic_name;
         uint8_t topic_name_length;
@@ -85,8 +86,12 @@ int main(int argc, char* argv[]) {
         topic_name_bytes.reserve(topic_name_length + 1);
         recv_all(client_fd, topic_name_bytes.data(), topic_name_length + 1);
         topic_name = std::string(topic_name_bytes.begin(), topic_name_bytes.end() - 1);
+        topic_raw_data.push_back(topic_name_bytes);
         std::cout << "topic_name: " << topic_name << std::endl;
     }
+    uint8_t tagfield;
+    recv_all(client_fd, &tagfield, 1);
+    
     int16_t req_api_version = static_cast<int16_t>(request_api_api_version_received[0]) << 8
                                 | static_cast<int16_t>(request_api_api_version_received[1]);
 
@@ -114,10 +119,10 @@ int main(int argc, char* argv[]) {
     std::vector<uint8_t> api_keys;
     append_big_endian<uint8_t>(api_keys, (uint8_t)3);       // api_keys array length
     //      ApiVersions
-    append_big_endian<int16_t>(api_keys, (int16_t)(0x12));  // api_key
-    append_big_endian<int16_t>(api_keys, (int16_t)0);       // min_version
-    append_big_endian<int16_t>(api_keys, (int16_t)4);       // max_version
-    append_big_endian<uint8_t>(api_keys, (uint8_t)0);       // tag_buffer
+    // append_big_endian<int16_t>(api_keys, (int16_t)(0x12));  // api_key
+    // append_big_endian<int16_t>(api_keys, (int16_t)0);       // min_version
+    // append_big_endian<int16_t>(api_keys, (int16_t)4);       // max_version
+    // append_big_endian<uint8_t>(api_keys, (uint8_t)0);       // tag_buffer
     //      DescribeTopicPartitions
     append_big_endian<int16_t>(api_keys, (int16_t)(75));    // api_key
     append_big_endian<int16_t>(api_keys, (int16_t)0);       // min_version
@@ -139,6 +144,7 @@ int main(int argc, char* argv[]) {
     std::cout << "message size:"<< message_size << std::endl;
     append_big_endian<int32_t>(response, message_size);
     response.insert(response.end(), correlation_id_received.begin(), correlation_id_received.end());
+    response.push_back((uint8_t)(0x00));
     response.insert(response.end(), api_versions_response_body.begin(), api_versions_response_body.end());
 
 
