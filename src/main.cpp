@@ -167,7 +167,7 @@ std::cout << "header_tag_buffer: "
     //     1 throttle_time_ms (INT32)
     append_big_endian<int32_t>(deribe_topic_partitions_response_body, (int32_t)0);
     //     2 topics (COMPACT_ARRAY)
-    append_big_endian<uint8_t>(deribe_topic_partitions_response_body, (uint8_t)topic_raw_data.size() + 1); // length
+    append_big_endian<uint8_t>(deribe_topic_partitions_response_body, (uint8_t)topic_raw_data.size()); // length
     for (auto& topic_raw_data_item : topic_raw_data) { 
         append_big_endian<int16_t>(deribe_topic_partitions_response_body, (int16_t)3); // err_code
         append_big_endian<uint8_t>(deribe_topic_partitions_response_body, (uint8_t)topic_raw_data_item.size() - 1); // topic_name_len
