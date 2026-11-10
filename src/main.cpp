@@ -103,7 +103,7 @@ std::cout << "header_tag_buffer: "
     std::vector<std::string> request_topic_names;
     std::vector<std::vector<uint8_t>> topic_raw_data;
     std::cout << "Received DescribeTopicPartitions request" << std::endl;
-    for (int i = 0; i < (int16_t)req_length[0]; i++) {
+    for (int i = 0; i < (int16_t)req_length[0] - 1; i++) {
         std::string topic_name;
         uint8_t topic_name_length;
         recv_all(client_fd, &topic_name_length, sizeof(topic_name_length));
