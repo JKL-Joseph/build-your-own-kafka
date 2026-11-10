@@ -170,7 +170,7 @@ std::cout << "header_tag_buffer: "
     append_big_endian<uint8_t>(deribe_topic_partitions_response_body, (uint8_t)topic_raw_data.size() + 1); // length
     for (auto& topic_raw_data_item : topic_raw_data) { 
         append_big_endian<int16_t>(deribe_topic_partitions_response_body, (int16_t)3); // err_code
-        append_big_endian<uint8_t>(deribe_topic_partitions_response_body, (uint8_t)topic_raw_data_item.size()); // topic_name_len
+        append_big_endian<uint8_t>(deribe_topic_partitions_response_body, (uint8_t)topic_raw_data_item.size() - 1); // topic_name_len
         deribe_topic_partitions_response_body.insert(deribe_topic_partitions_response_body.end(),
                                          topic_raw_data_item.begin(), topic_raw_data_item.end() - 1);
         
