@@ -77,6 +77,7 @@ int main(int argc, char* argv[]) {
     recv_all(client_fd, req_length.data(), req_length.size());
     std::vector<std::string> request_topic_names;
     std::vector<std::vector<uint8_t>> topic_raw_data;
+    std::cout << "Received DescribeTopicPartitions request" << std::endl;
     for (int i = 0; i < (int16_t)req_length[0]; i++) {
         std::string topic_name;
         uint8_t topic_name_length;
@@ -117,12 +118,12 @@ int main(int argc, char* argv[]) {
     append_big_endian<int16_t>(api_versions_response_body, error_code);
     // 3.2 api keys: api_keys array length
     std::vector<uint8_t> api_keys;
-    append_big_endian<uint8_t>(api_keys, (uint8_t)2);       // api_keys array length
+    append_big_endian<uint8_t>(api_keys, (uint8_t)3);       // api_keys array length
     //      ApiVersions
-    // append_big_endian<int16_t>(api_keys, (int16_t)(0x12));  // api_key
-    // append_big_endian<int16_t>(api_keys, (int16_t)0);       // min_version
-    // append_big_endian<int16_t>(api_keys, (int16_t)4);       // max_version
-    // append_big_endian<uint8_t>(api_keys, (uint8_t)0);       // tag_buffer
+    append_big_endian<int16_t>(api_keys, (int16_t)(0x12));  // api_key
+    append_big_endian<int16_t>(api_keys, (int16_t)0);       // min_version
+    append_big_endian<int16_t>(api_keys, (int16_t)4);       // max_version
+    append_big_endian<uint8_t>(api_keys, (uint8_t)0);       // tag_buffer
     //      DescribeTopicPartitions
     append_big_endian<int16_t>(api_keys, (int16_t)(75));    // api_key
     append_big_endian<int16_t>(api_keys, (int16_t)0);       // min_version
