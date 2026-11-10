@@ -137,12 +137,36 @@ int main(int argc, char* argv[]) {
     // 5 tag_buffer
     append_big_endian<uint8_t>(api_versions_response_body, (uint8_t)0);
 
+
+    // DescribeTopicPartitions Body
+    std::vector<uint8_t> deribe_topic_partitions_response_body;
+    //     1 throttle_time_ms (INT32)
+    append_big_endian<int32_t>(deribe_topic_partitions_response_body, (int32_t)0);
+    //     2 topics (COMPACT_ARRAY)
+    append_big_endian<uint8_t>(deribe_topic_partitions_response_body, (uint8_t)topic_raw_data.size()); // length
+    for (auto& topic_raw_data_item : topic_raw_data) { 
+        append_big_endian<int16_t>(deribe_topic_partitions_response_body, (int16_t)3); // err_code
+        append_big_endian<uint8_t>(deribe_topic_partitions_response_body, (uint8_t)topic_raw_data_item.size() - 1); // topic_name_len
+        deribe_topic_partitions_response_body.insert(deribe_topic_partitions_response_body.end(),
+                                         topic_raw_data_item.begin(), topic_raw_data_item.end() - 1);
+        
+        append_big_endian<int16_t>(deribe_topic_partitions_response_body, (int16_t)0); // topic_id
+        append_big_endian<uint8_t>(deribe_topic_partitions_response_body, (uint8_t)0); // is_internal
+        append_big_endian<uint8_t>(deribe_topic_partitions_response_body, (uint8_t)0); // partition_count empty for now
+        append_big_endian<int32_t>(deribe_topic_partitions_response_body, (int32_t)0); // topic_authorized_operations
+        append_big_endian<uint8_t>(deribe_topic_partitions_response_body, (uint8_t)0); // tag_buffer
+    }
+    //     3 next_cursor
+    append_big_endian<int8_t>(deribe_topic_partitions_response_body, (int8_t)-1);
+    //     4 tag_buffer
+    append_big_endian<uint8_t>(deribe_topic_partitions_response_body, (uint8_t)0);
+
     // build the response
     // 1 message_size
     // 2 header
     // 3 body
     int32_t message_size;
-    message_size = api_versions_response_body.size() + 4;
+    message_size = deribe_topic_partitions_response_body.size() + 4;
     std::cout << "message size:"<< message_size << std::endl;
     append_big_endian<int32_t>(response, message_size);
     response.insert(response.end(), correlation_id_received.begin(), correlation_id_received.end());
