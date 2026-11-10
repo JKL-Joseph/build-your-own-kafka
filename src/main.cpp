@@ -148,7 +148,7 @@ int main(int argc, char* argv[]) {
         append_big_endian<int16_t>(deribe_topic_partitions_response_body, (int16_t)3); // err_code
         append_big_endian<uint8_t>(deribe_topic_partitions_response_body, (uint8_t)topic_raw_data_item.size() - 1); // topic_name_len
         deribe_topic_partitions_response_body.insert(deribe_topic_partitions_response_body.end(),
-                                         topic_raw_data_item.begin(), topic_raw_data_item.end() - 1);
+                                         topic_raw_data_item.begin(), topic_raw_data_item.end());
         
         append_big_endian<int16_t>(deribe_topic_partitions_response_body, (int16_t)0); // topic_id
         append_big_endian<uint8_t>(deribe_topic_partitions_response_body, (uint8_t)0); // is_internal
