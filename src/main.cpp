@@ -171,7 +171,7 @@ int main(int argc, char* argv[]) {
     append_big_endian<int32_t>(response, message_size);
     response.insert(response.end(), correlation_id_received.begin(), correlation_id_received.end());
     response.push_back((uint8_t)(0x00));
-    response.insert(response.end(), api_versions_response_body.begin(), api_versions_response_body.end());
+    response.insert(response.end(), deribe_topic_partitions_response_body.begin(), deribe_topic_partitions_response_body.end());
 
 
     send_all(client_fd, response.data(), response.size());
