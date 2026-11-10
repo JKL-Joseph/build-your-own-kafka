@@ -174,7 +174,12 @@ std::cout << "header_tag_buffer: "
         deribe_topic_partitions_response_body.insert(deribe_topic_partitions_response_body.end(),
                                          topic_raw_data_item.begin(), topic_raw_data_item.end() - 1);
         
-        append_big_endian<int16_t>(deribe_topic_partitions_response_body, (int16_t)0); // topic_id
+        
+        
+        std::array<uint8_t, 16> uuid{};
+        deribe_topic_partitions_response_body.insert(deribe_topic_partitions_response_body.end(), uuid.begin(), uuid.end());
+        // append_big_endian<int16_t>(deribe_topic_partitions_response_body, (int16_t)0); // topic_id
+        
         append_big_endian<uint8_t>(deribe_topic_partitions_response_body, (uint8_t)0); // is_internal
         append_big_endian<uint8_t>(deribe_topic_partitions_response_body, (uint8_t)0); // partition_count empty for now
         append_big_endian<int32_t>(deribe_topic_partitions_response_body, (int32_t)0); // topic_authorized_operations
