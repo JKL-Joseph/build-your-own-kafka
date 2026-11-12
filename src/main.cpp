@@ -135,10 +135,10 @@ int main(int argc, char* argv[]) {
     std::vector<uint8_t> api_keys;
     append_big_endian<uint8_t>(api_keys, (uint8_t)3);       // api_keys array length
     //      ApiVersions
-    append_big_endian<int16_t>(api_keys, (int16_t)(0x12));  // api_key
-    append_big_endian<int16_t>(api_keys, (int16_t)0);       // min_version
-    append_big_endian<int16_t>(api_keys, (int16_t)4);       // max_version
-    append_big_endian<uint8_t>(api_keys, (uint8_t)0);       // tag_buffer
+    // append_big_endian<int16_t>(api_keys, (int16_t)(0x12));  // api_key
+    // append_big_endian<int16_t>(api_keys, (int16_t)0);       // min_version
+    // append_big_endian<int16_t>(api_keys, (int16_t)4);       // max_version
+    // append_big_endian<uint8_t>(api_keys, (uint8_t)0);       // tag_buffer
     //      DescribeTopicPartitions
     append_big_endian<int16_t>(api_keys, (int16_t)(75));    // api_key
     append_big_endian<int16_t>(api_keys, (int16_t)0);       // min_version
