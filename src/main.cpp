@@ -99,12 +99,8 @@ int main(int argc, char* argv[]) {
     //     | topic_name(compact_string) | tag_buffer |
     std::vector<std::string> topic_names;
     for (uint32_t i = 0; i < req_length_varint; i++) { 
-        // read int16_t topic_name_length
-        uint8_t buff[2];
-        recv_all(client_fd, buff, 2);
-        int16_t topic_name_len = 0;
-        topic_name_len |= (buff[0] << 8);
-        topic_name_len |= buff[1];
+        // read unsigned varint topic_name_length
+        uint32_t topic_name_len = read_unsigned_varint(client_fd);
         std::cout << "topic_name_len: " << topic_name_len << std::endl;
         if (topic_name_len <= 0) {
             std::cout << "topic_name_len <= 0" << std::endl;
