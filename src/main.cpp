@@ -85,8 +85,8 @@ int main(int argc, char* argv[]) {
         std::cout << "client_id: " << std::string(client_id.begin(), client_id.end()) << std::endl;
     }
     recv_all(client_fd, header_tag_buffer.data(), header_tag_buffer.size());
-
-
+    int16_t api_key = request_api_api_version_received[0] << 8 | request_api_api_version_received[1];
+    std::cout << "api_key: " << api_key << std::endl;
     // receive DescribeTopicPartitions request
     // | topics(compact_array) | tag_buffer |
     // topic: | topic_name(compact_string)| tag_buffer |
@@ -214,24 +214,6 @@ int main(int argc, char* argv[]) {
         topics.insert(topics.end(), topic.begin(), topic.end());
     }
     deribe_topic_partitions_response_body.insert(deribe_topic_partitions_response_body.end(), topics.begin(), topics.end());
-    // append_big_endian<uint8_t>(deribe_topic_partitions_response_body, (uint8_t)topic_raw_data.size() + 1); // length
-    // for (auto& topic_raw_data_item : topic_raw_data) { 
-    //     append_big_endian<int16_t>(deribe_topic_partitions_response_body, (int16_t)3); // err_code
-    //     append_big_endian<uint8_t>(deribe_topic_partitions_response_body, (uint8_t)topic_raw_data_item.size() - 1); // topic_name_len
-    //     deribe_topic_partitions_response_body.insert(deribe_topic_partitions_response_body.end(),
-    //                                      topic_raw_data_item.begin(), topic_raw_data_item.end() - 1);
-        
-        
-        
-    //     std::array<uint8_t, 16> uuid{};
-    //     deribe_topic_partitions_response_body.insert(deribe_topic_partitions_response_body.end(), uuid.begin(), uuid.end());
-    //     // append_big_endian<int16_t>(deribe_topic_partitions_response_body, (int16_t)0); // topic_id
-        
-    //     append_big_endian<uint8_t>(deribe_topic_partitions_response_body, (uint8_t)0); // is_internal
-    //     append_big_endian<uint8_t>(deribe_topic_partitions_response_body, (uint8_t)1); // partition_count empty for now
-    //     append_big_endian<int32_t>(deribe_topic_partitions_response_body, (int32_t)0); // topic_authorized_operations
-    //     append_big_endian<uint8_t>(deribe_topic_partitions_response_body, (uint8_t)0); // tag_buffer
-    // }
     //     3 next_cursor
     append_big_endian<int8_t>(deribe_topic_partitions_response_body, (int8_t)-1);
     //     4 tag_buffer
