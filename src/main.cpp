@@ -85,7 +85,7 @@ int main(int argc, char* argv[]) {
         std::cout << "client_id: " << std::string(client_id.begin(), client_id.end()) << std::endl;
     }
     recv_all(client_fd, header_tag_buffer.data(), header_tag_buffer.size());
-    int16_t api_key = (int16_t)(((uint16_t)request_api_api_version_received[0]) << 8 | (uint16_t)request_api_api_version_received[1]);
+    int16_t api_key = (((uint16_t)request_api_key_received[0]) << 8 | (uint16_t)request_api_key_received[1]);
     std::cout << "api_key: " << api_key << std::endl;
     // receive DescribeTopicPartitions request
     // | topics(compact_array) | tag_buffer |
