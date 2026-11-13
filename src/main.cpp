@@ -91,16 +91,14 @@ int main(int argc, char* argv[]) {
     // | topics(compact_array) | tag_buffer |
 
     // read the varint(the length of the compact_array)
-    uint64_t req_length_varint;
-    uint8_t byte;
-    while (1) {
+    uint32_t req_length_varint = 0;
+    for (int i = 0; i < 5; i++) {
         recv_all(client_fd, &byte, 1);
-        bool is_last_byte = ((byte & 0x80) == 0);
-        if (is_last_byte) {
-            req_length_varint = (req_length_varint << 8) | byte;
+        uint8_t byte;
+        // TODO: handle the invalid varint
+        req_length_varint |= ((byte & 0x7f) << (i * 7));
+        if ((byte & 0x80) == 0) {
             break;
-        } else {
-            req_length_varint = (req_length_varint << 7) | (byte & 0x7f);
         }
     }
     std::cout << "req_length_varint: " << req_length_varint << std::endl;
