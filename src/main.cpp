@@ -92,22 +92,12 @@ int main(int argc, char* argv[]) {
 
     // read the varint(the length of the compact_array)
     uint32_t req_length_varint = read_unsigned_varint(client_fd);
-    // for (int i = 0; i < 5; i++) {
-    //     uint8_t byte;
-    //     recv_all(client_fd, &byte, 1);
-    //     // TODO: handle the invalid varint
-    //     req_length_varint |= ((byte & 0x7f) << (i * 7));
-    //     if ((byte & 0x80) == 0) {
-    //         break;
-    //     }
-    // }
     std::cout << "req_length_varint: " << req_length_varint << std::endl;
-    std::array<uint8_t, 1> req_length;
-    recv_all(client_fd, req_length.data(), req_length.size());
+
     std::vector<std::string> request_topic_names;
     std::vector<std::vector<uint8_t>> topic_raw_data;
     std::cout << "Received DescribeTopicPartitions request" << std::endl;
-    for (int i = 0; i < (int16_t)req_length[0] - 1; i++) {
+    for (uint32_t i = 0; i < req_length_varint; i++) {
         std::string topic_name;
         uint8_t topic_name_length;
         recv_all(client_fd, &topic_name_length, sizeof(topic_name_length));
