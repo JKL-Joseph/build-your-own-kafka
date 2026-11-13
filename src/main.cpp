@@ -123,6 +123,7 @@ int main(int argc, char* argv[]) {
     //     std::cout << "i: " << i << std::endl;
     //     std::cout << "topic_name: " << topic_name << std::endl;
     // }
+    // 1.3 read the tag field
     uint8_t tagfield;
     recv_all(client_fd, &tagfield, 1);
     
@@ -175,24 +176,62 @@ int main(int argc, char* argv[]) {
     //     1 throttle_time_ms (INT32)
     append_big_endian<int32_t>(deribe_topic_partitions_response_body, (int32_t)0);
     //     2 topics (COMPACT_ARRAY)
-    append_big_endian<uint8_t>(deribe_topic_partitions_response_body, (uint8_t)topic_raw_data.size() + 1); // length
-    for (auto& topic_raw_data_item : topic_raw_data) { 
-        append_big_endian<int16_t>(deribe_topic_partitions_response_body, (int16_t)3); // err_code
-        append_big_endian<uint8_t>(deribe_topic_partitions_response_body, (uint8_t)topic_raw_data_item.size() - 1); // topic_name_len
-        deribe_topic_partitions_response_body.insert(deribe_topic_partitions_response_body.end(),
-                                         topic_raw_data_item.begin(), topic_raw_data_item.end() - 1);
-        
-        
-        
+    //       | length(ussigned varint) | length Ts |
+    std::vector<uint8_t> topics;
+    uint32_t topics_array_length = topic_names.size() + 1;
+    std::vector<uint8_t> topics_array_len_bytes = uint32_to_unsigned_varint(topics_array_length);
+    topics.insert(topics.end(), topics_array_len_bytes.begin(), topics_array_len_bytes.end());
+    // Each topic in the topics array contains:
+    // | error_code | topic_name | topic_id | is_internal | partitions | topic_authorized_operations | TAG_BUFFER |
+    for (auto topic_name : topic_names) {
+        std::vector<uint8_t> topic;
+        // error_code
+        append_big_endian<int16_t>(topic, (int16_t)3); 
+
+        // topic_name: compact string
+        uint32_t str_len = topic_name.size() + 1;
+        std::vector<uint8_t> str_len_buf = uint32_to_unsigned_varint(str_len);
+        std::vector<uint8_t> str_buf(topic_name.begin(), topic_name.end());
+        topic.insert(topic.end(), str_len_buf.begin(), str_len_buf.end());
+        topic.insert(topic.end(), str_buf.begin(), str_buf.end());
+
+        // topic_id
         std::array<uint8_t, 16> uuid{};
-        deribe_topic_partitions_response_body.insert(deribe_topic_partitions_response_body.end(), uuid.begin(), uuid.end());
-        // append_big_endian<int16_t>(deribe_topic_partitions_response_body, (int16_t)0); // topic_id
-        
-        append_big_endian<uint8_t>(deribe_topic_partitions_response_body, (uint8_t)0); // is_internal
-        append_big_endian<uint8_t>(deribe_topic_partitions_response_body, (uint8_t)1); // partition_count empty for now
-        append_big_endian<int32_t>(deribe_topic_partitions_response_body, (int32_t)0); // topic_authorized_operations
-        append_big_endian<uint8_t>(deribe_topic_partitions_response_body, (uint8_t)0); // tag_buffer
+        topic.insert(topic.end(), uuid.begin(), uuid.end());
+
+        // is_internel
+        append_big_endian<uint8_t>(topic, (uint8_t)0);
+
+        // partitions
+        append_big_endian<uint8_t>(topic, (uint8_t)1);
+
+        // topic_authorized_operations
+        append_big_endian<uint32_t>(topic, (uint32_t)0);
+
+        // tag_buffer
+        append_big_endian<uint8_t>(topic, (uint8_t)0);
+
+        topics.insert(topics.end(), topic.begin(), topic.end());
     }
+    deribe_topic_partitions_response_body.insert(deribe_topic_partitions_response_body.end(), topics.begin(), topics.end());
+    // append_big_endian<uint8_t>(deribe_topic_partitions_response_body, (uint8_t)topic_raw_data.size() + 1); // length
+    // for (auto& topic_raw_data_item : topic_raw_data) { 
+    //     append_big_endian<int16_t>(deribe_topic_partitions_response_body, (int16_t)3); // err_code
+    //     append_big_endian<uint8_t>(deribe_topic_partitions_response_body, (uint8_t)topic_raw_data_item.size() - 1); // topic_name_len
+    //     deribe_topic_partitions_response_body.insert(deribe_topic_partitions_response_body.end(),
+    //                                      topic_raw_data_item.begin(), topic_raw_data_item.end() - 1);
+        
+        
+        
+    //     std::array<uint8_t, 16> uuid{};
+    //     deribe_topic_partitions_response_body.insert(deribe_topic_partitions_response_body.end(), uuid.begin(), uuid.end());
+    //     // append_big_endian<int16_t>(deribe_topic_partitions_response_body, (int16_t)0); // topic_id
+        
+    //     append_big_endian<uint8_t>(deribe_topic_partitions_response_body, (uint8_t)0); // is_internal
+    //     append_big_endian<uint8_t>(deribe_topic_partitions_response_body, (uint8_t)1); // partition_count empty for now
+    //     append_big_endian<int32_t>(deribe_topic_partitions_response_body, (int32_t)0); // topic_authorized_operations
+    //     append_big_endian<uint8_t>(deribe_topic_partitions_response_body, (uint8_t)0); // tag_buffer
+    // }
     //     3 next_cursor
     append_big_endian<int8_t>(deribe_topic_partitions_response_body, (int8_t)-1);
     //     4 tag_buffer

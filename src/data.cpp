@@ -78,3 +78,17 @@ std::string read_compact_string(int client_fd) {
     recv_all(client_fd, topic_name_buff.data(), topic_name_len);
     return std::string(topic_name_buff.begin(), topic_name_buff.end());
 }
+
+std::vector<uint8_t> uint32_to_unsigned_varint(uint32_t value) {
+    std::vector<uint8_t> bytes;
+    do {
+        uint8_t byte = value & 0x7F;
+        
+        value >>= 7;
+        if (value != 0) {
+            byte |= 0x80;
+        }
+        bytes.push_back(byte);
+    } while (value != 0);
+    return bytes;
+}
