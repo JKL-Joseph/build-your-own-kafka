@@ -91,10 +91,19 @@ int main(int argc, char* argv[]) {
     // | topics(compact_array) | tag_buffer |
 
     // read the varint(the length of the compact_array)
-    uint32_t req_length_varint;
-    do {
-        
-    } while ();
+    uint64_t req_length_varint;
+    uint8_t byte;
+    while (1) {
+        recv_all(client_fd, &byte, 1);
+        bool is_last_byte = ((byte & 0x80) == 0);
+        if (is_last_byte) {
+            req_length_varint = (req_length_varint << 8) | byte;
+            break;
+        } else {
+            req_length_varint = (req_length_varint << 7) | (byte & 0x7f);
+        }
+    }
+    std::cout << "req_length_varint: " << req_length_varint << std::endl;
     std::array<uint8_t, 1> req_length;
     recv_all(client_fd, req_length.data(), req_length.size());
     std::vector<std::string> request_topic_names;
