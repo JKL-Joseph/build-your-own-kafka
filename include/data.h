@@ -23,4 +23,6 @@ void append_big_endian(std::vector<uint8_t>& data, T value) {
         data.push_back((value >> (8 * (num_bytes - i - 1))) & 0xFF);
     }
 } 
+
+uint32_t read_unsigned_varint(int client_fd);
 #endif
