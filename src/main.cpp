@@ -103,7 +103,8 @@ int main(int argc, char* argv[]) {
         uint8_t buff[2];
         recv_all(client_fd, buff, 2);
         int16_t topic_name_len = 0;
-        topic_name_len = (buff[0] << 8) | buff[1];
+        topic_name_len |= (buff[0] << 8);
+        topic_name_len |= buff[1];
         std::cout << "topic_name_len: " << topic_name_len << std::endl;
         if (topic_name_len <= 0) {
             std::cout << "topic_name_len <= 0" << std::endl;
