@@ -99,18 +99,6 @@ int main(int argc, char* argv[]) {
     //     | topic_name(compact_string) | tag_buffer |
     std::vector<std::string> topic_names;
     for (uint32_t i = 0; i < req_length_varint - 1; i++) { 
-        // read unsigned varint topic_name_length
-        // uint32_t topic_name_len = read_unsigned_varint(client_fd);
-        // std::cout << "topic_name_len: " << topic_name_len << std::endl;
-        // if (topic_name_len <= 0) {
-        //     std::cout << "topic_name_len <= 0" << std::endl;
-        //     continue;
-        // }
-        
-        // topic_name (compact string)
-        // std::vector<uint8_t> topic_name_buff;
-        // topic_name_buff.resize(topic_name_len - 1);
-        // recv_all(client_fd, topic_name_buff.data(), topic_name_buff.size());
         std::string topic_name = read_compact_string(client_fd);
         std::cout << "topic_name: " << topic_name << std::endl;
         topic_names.push_back(topic_name);
@@ -120,21 +108,21 @@ int main(int argc, char* argv[]) {
         recv_all(client_fd, &tag_buffer, sizeof(tag_buffer));
     }
 
-    std::vector<std::string> request_topic_names;
-    std::vector<std::vector<uint8_t>> topic_raw_data;
-    std::cout << "Received DescribeTopicPartitions request" << std::endl;
-    for (uint32_t i = 0; i < req_length_varint; i++) {
-        std::string topic_name;
-        uint8_t topic_name_length;
-        recv_all(client_fd, &topic_name_length, sizeof(topic_name_length));
-        std::cout << "topic_name_length: " << (int)topic_name_length << std::endl;
-        std::vector<uint8_t> topic_name_bytes(topic_name_length + 1);
-        recv_all(client_fd, topic_name_bytes.data(), topic_name_length + 1);
-        topic_name = std::string(topic_name_bytes.begin(), topic_name_bytes.end() - 1);
-        topic_raw_data.push_back(topic_name_bytes);
-        std::cout << "i: " << i << std::endl;
-        std::cout << "topic_name: " << topic_name << std::endl;
-    }
+    // std::vector<std::string> request_topic_names;
+    // std::vector<std::vector<uint8_t>> topic_raw_data;
+    // std::cout << "Received DescribeTopicPartitions request" << std::endl;
+    // for (uint32_t i = 0; i < req_length_varint; i++) {
+    //     std::string topic_name;
+    //     uint8_t topic_name_length;
+    //     recv_all(client_fd, &topic_name_length, sizeof(topic_name_length));
+    //     std::cout << "topic_name_length: " << (int)topic_name_length << std::endl;
+    //     std::vector<uint8_t> topic_name_bytes(topic_name_length + 1);
+    //     recv_all(client_fd, topic_name_bytes.data(), topic_name_length + 1);
+    //     topic_name = std::string(topic_name_bytes.begin(), topic_name_bytes.end() - 1);
+    //     topic_raw_data.push_back(topic_name_bytes);
+    //     std::cout << "i: " << i << std::endl;
+    //     std::cout << "topic_name: " << topic_name << std::endl;
+    // }
     uint8_t tagfield;
     recv_all(client_fd, &tagfield, 1);
     
