@@ -107,11 +107,11 @@ int main(int argc, char* argv[]) {
             continue;
         }
         
-        // topic_name
-        std::vector<uint8_t> topic_name_buff;
-        topic_name_buff.resize(topic_name_len - 1);
-        recv_all(client_fd, topic_name_buff.data(), topic_name_buff.size());
-        std::string topic_name(topic_name_buff.begin(), topic_name_buff.end());
+        // topic_name (compact string)
+        // std::vector<uint8_t> topic_name_buff;
+        // topic_name_buff.resize(topic_name_len - 1);
+        // recv_all(client_fd, topic_name_buff.data(), topic_name_buff.size());
+        std::string topic_name = read_compact_string(client_fd);
         std::cout << "topic_name: " << topic_name << std::endl;
         topic_names.push_back(topic_name);
         
@@ -119,7 +119,7 @@ int main(int argc, char* argv[]) {
         uint8_t tag_buffer;
         recv_all(client_fd, &tag_buffer, sizeof(tag_buffer));
     }
-    
+
     std::vector<std::string> request_topic_names;
     std::vector<std::vector<uint8_t>> topic_raw_data;
     std::cout << "Received DescribeTopicPartitions request" << std::endl;

@@ -25,4 +25,5 @@ void append_big_endian(std::vector<uint8_t>& data, T value) {
 } 
 
 uint32_t read_unsigned_varint(int client_fd);
+std::string read_compact_string(int client_fd);
 #endif
