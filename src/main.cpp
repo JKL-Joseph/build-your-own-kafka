@@ -89,11 +89,34 @@ int main(int argc, char* argv[]) {
 
     // receive DescribeTopicPartitions request
     // | topics(compact_array) | tag_buffer |
-
-    // read the varint(the length of the compact_array)
+    // topics: | topic_name(compact_array)| tag_buffer |
+    // 1 read the topics
+    // 1.1 read the varint(the length of the compact_array)
     uint32_t req_length_varint = read_unsigned_varint(client_fd);
     std::cout << "req_length_varint: " << req_length_varint << std::endl;
+    // 1.2 read each value in the compact_array
+    //     here is the value: topic
+    //     | topic_name(compact_string) | tag_buffer |
+    std::vector<std::string> topic_names;
+    for (uint32_t i = 0; i < req_length_varint; i++) { 
+        // read int16_t topic_name_length
+        uint8_t buff[2];
+        recv_all(client_fd, buff, 2);
+        int16_t topic_name_len = 0;
+        topic_name_len = (buff[0] << 8) | buff[1];
+        std::cout << "topic_name_len: " << topic_name_len << std::endl;
+        if (topic_name_len <= 0) {
+            std::cout << "topic_name_len <= 0" << std::endl;
+            continue;
+        }
 
+        std::vector<uint8_t> topic_name_buff;
+        topic_name_buff.resize(topic_name_len);
+        recv_all(client_fd, topic_name_buff.data(), topic_name_len);
+        std::string topic_name(topic_name_buff.begin(), topic_name_buff.end());
+        std::cout << "topic_name: " << topic_name << std::endl;
+        topic_names.push_back(topic_name);
+    }
     std::vector<std::string> request_topic_names;
     std::vector<std::vector<uint8_t>> topic_raw_data;
     std::cout << "Received DescribeTopicPartitions request" << std::endl;
