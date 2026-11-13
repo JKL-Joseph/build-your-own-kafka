@@ -73,6 +73,7 @@ uint32_t read_unsigned_varint(int client_fd) {
 std::string read_compact_string(int client_fd) {
     std::vector<uint8_t> topic_name_buff;
     uint32_t topic_name_len = read_unsigned_varint(client_fd) - 1;
+    std::cout << "topic_name_len: " << topic_name_len << std::endl;
     topic_name_buff.resize(topic_name_len);
     recv_all(client_fd, topic_name_buff.data(), topic_name_len);
     return std::string(topic_name_buff.begin(), topic_name_buff.end());

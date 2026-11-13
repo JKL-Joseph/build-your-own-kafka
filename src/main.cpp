@@ -100,12 +100,12 @@ int main(int argc, char* argv[]) {
     std::vector<std::string> topic_names;
     for (uint32_t i = 0; i < req_length_varint - 1; i++) { 
         // read unsigned varint topic_name_length
-        uint32_t topic_name_len = read_unsigned_varint(client_fd);
-        std::cout << "topic_name_len: " << topic_name_len << std::endl;
-        if (topic_name_len <= 0) {
-            std::cout << "topic_name_len <= 0" << std::endl;
-            continue;
-        }
+        // uint32_t topic_name_len = read_unsigned_varint(client_fd);
+        // std::cout << "topic_name_len: " << topic_name_len << std::endl;
+        // if (topic_name_len <= 0) {
+        //     std::cout << "topic_name_len <= 0" << std::endl;
+        //     continue;
+        // }
         
         // topic_name (compact string)
         // std::vector<uint8_t> topic_name_buff;
