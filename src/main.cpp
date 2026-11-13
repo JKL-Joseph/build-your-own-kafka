@@ -93,8 +93,8 @@ int main(int argc, char* argv[]) {
     // read the varint(the length of the compact_array)
     uint32_t req_length_varint = 0;
     for (int i = 0; i < 5; i++) {
-        recv_all(client_fd, &byte, 1);
         uint8_t byte;
+        recv_all(client_fd, &byte, 1);
         // TODO: handle the invalid varint
         req_length_varint |= ((byte & 0x7f) << (i * 7));
         if ((byte & 0x80) == 0) {
