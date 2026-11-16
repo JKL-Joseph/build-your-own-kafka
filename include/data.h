@@ -1,5 +1,6 @@
 #ifndef DATA_H
 #define DATA_H
+#include <algorithm>
 #include <stdint.h>
 #include <array>
 #include <vector>
@@ -9,9 +10,28 @@
 #include <cstring>
 #include <cstdint>
 #include <iostream>
-
+#include <fstream>
 struct DescrTopicPartitionReq {
     std::vector<std::string> topic_names;
+};
+
+struct Record {
+    std::string key;
+    std::string value;
+};
+class RecordBatch {
+public:
+    RecordBatch(const std::string& path);
+    ~RecordBatch();
+
+    int64_t read_base_offset();
+    int32_t read_batch_length();
+    int32_t read_partition_leader_epoch();
+    int8_t read_magic();
+private:
+    int64_t base_offset_;
+    std::ifstream file_;
+    std::vector<Record> records_;
 };
 
 void append_int16(std::vector<uint8_t>& data, int16_t value);
@@ -37,4 +57,15 @@ std::vector<uint8_t> build_api_version_res_body(int16_t error_code);
 // Request: Describe Topic Partitions
 std::vector<uint8_t> build_describe_topic_partitions_body(const std::vector<std::string>& topic);
 struct DescrTopicPartitionReq  parse_describe_topic_partitions_req(int client_fd); 
+
+template <typename T>
+T read_big_endian(const uint8_t* buff) {
+    int cnts = sizeof(T);
+    T val = 0;
+    for (int i = 0; i < cnts; i++) {
+        val |= (static_cast<T>(buff[i]) << (8 * (cnts - i - 1)));
+    }
+    return val;
+}
+
 #endif

@@ -202,3 +202,49 @@ std::vector<uint8_t> build_api_version_res_body(int16_t error_code) {
 
     return api_versions_response_body;
 }
+
+RecordBatch::RecordBatch(const std::string& path) {
+    file_.open(path, std::ios::binary);
+    if (!file_.is_open()) {
+        std::cout << "Failed to open file: " << path << std::endl;
+    } else {
+        std::cout << "Opened file: " << path << std::endl;
+    }
+    base_offset_ = RecordBatch::read_base_offset();
+}
+
+RecordBatch::~RecordBatch() {
+    file_.close();
+}
+
+int64_t RecordBatch::read_base_offset() {
+    std::vector<uint8_t> buffer(8);
+    file_.seekg(0, std::ios::beg);
+    file_.read(reinterpret_cast<char*>(buffer.data()), buffer.size());
+    int64_t ret = read_big_endian<int64_t>(buffer.data());
+    return ret;
+}
+
+int32_t RecordBatch::read_batch_length() {
+    std::array<uint8_t, 4> buffer;
+    file_.seekg(8, std::ios::beg);
+    file_.read(reinterpret_cast<char*>(buffer.data()), buffer.size());
+    auto ret = read_big_endian<int32_t>(buffer.data());
+    return ret;
+}
+
+int32_t RecordBatch::read_partition_leader_epoch() {
+    std::array<uint8_t, 4> buffer;
+    file_.seekg(12, std::ios::beg);
+    file_.read(reinterpret_cast<char*>(buffer.data()), buffer.size());
+    auto ret = read_big_endian<int32_t>(buffer.data());
+    return ret;
+}
+
+int8_t RecordBatch::read_magic() {
+    std::array<uint8_t, 1> buffer;
+    file_.seekg(16, std::ios::beg);
+    file_.read(reinterpret_cast<char*>(buffer.data()), buffer.size());
+    auto ret = read_big_endian<int8_t>(buffer.data());
+    return ret;
+}

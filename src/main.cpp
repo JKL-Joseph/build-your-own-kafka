@@ -11,6 +11,8 @@
 #include <sys/types.h>
 #include <vector>
 #include "../include/data.h"
+#include <filesystem>
+#include <fstream>
 int main(int argc, char* argv[]) {
     // Disable output buffering
     std::cout << std::unitbuf;
@@ -91,17 +93,18 @@ int main(int argc, char* argv[]) {
     
     
 
-    // uint32_t correlation_id = 7;
-    
-    
+    std::string cluster_metadata_path = "/tmp/kraft-combined-logs/__cluster_metadata-0/00000000000000000000.log";
+    RecordBatch record_batch(cluster_metadata_path);
+    int64_t baseoffset = record_batch.read_base_offset();
+    auto batch_length = record_batch.read_batch_length();
+    auto par_leader_epoch = record_batch.read_partition_leader_epoch();
+    auto magic_byte = record_batch.read_magic();
+    std::cout << "baseoffset: " << baseoffset << std::endl;
+    std::cout << "batch length: " << batch_length << std::endl;
+    std::cout << "partition leader epoch: " << par_leader_epoch << std::endl;
+    std::cout << "magic byte: " << (int)magic_byte << std::endl;
     std::vector<uint8_t> response;
-    std::vector<uint8_t> response_body;
-    // 1 message size
-    
-    // append_big_endian<uint32_t>(response, message_size);
-
-    // 2 header: correlation_id (only)
-    
+    std::vector<uint8_t> response_body;    
     if (api_key == 75) { // "DescribeTopicPartitions" request
         auto parse_descri_topic_req = parse_describe_topic_partitions_req(client_fd);
         response_body = build_describe_topic_partitions_body(parse_descri_topic_req.topic_names);
