@@ -10,6 +10,9 @@
 #include <cstdint>
 #include <iostream>
 
+struct DescrTopicPartitionReq {
+    std::vector<std::string> topic_names;
+};
 
 void append_int16(std::vector<uint8_t>& data, int16_t value);
 void append_uint32(std::vector<uint8_t>& data, uint32_t value);
@@ -27,4 +30,11 @@ void append_big_endian(std::vector<uint8_t>& data, T value) {
 uint32_t read_unsigned_varint(int client_fd);
 std::string read_compact_string(int client_fd);
 std::vector<uint8_t> uint32_to_unsigned_varint(uint32_t value);
+
+// Request: api version 
+std::vector<uint8_t> build_api_version_res_body(int16_t error_code);
+
+// Request: Describe Topic Partitions
+std::vector<uint8_t> build_describe_topic_partitions_body(const std::vector<std::string>& topic);
+struct DescrTopicPartitionReq  parse_describe_topic_partitions_req(int client_fd); 
 #endif
