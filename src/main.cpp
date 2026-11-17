@@ -104,6 +104,7 @@ int main(int argc, char* argv[]) {
     std::cout << "partition leader epoch: " << par_leader_epoch << std::endl;
     std::cout << "magic byte: " << (int)magic_byte << std::endl;
     std::cout << "crc: " << record_batch.read_crc() << std::endl; 
+    std::cout << "attributes: " << record_batch.read_attributes() << std::endl;
     std::vector<uint8_t> response;
     std::vector<uint8_t> response_body;    
     if (api_key == 75) { // "DescribeTopicPartitions" request

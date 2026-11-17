@@ -256,3 +256,11 @@ int32_t RecordBatch::read_crc() {
     auto ret = read_big_endian<int32_t>(buffer.data());
     return ret;
 }
+
+int16_t RecordBatch::read_attributes() {
+    std::array<uint8_t, 2> buffer;
+    file_.seekg(21, std::ios::beg);
+    file_.read(reinterpret_cast<char*>(buffer.data()), buffer.size());
+    auto ret = read_big_endian<int16_t>(buffer.data());
+    return ret;
+}
