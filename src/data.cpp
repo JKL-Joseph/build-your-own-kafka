@@ -248,3 +248,11 @@ int8_t RecordBatch::read_magic() {
     auto ret = read_big_endian<int8_t>(buffer.data());
     return ret;
 }
+
+int32_t RecordBatch::read_crc() {
+    std::array<uint8_t, 4> buffer;
+    file_.seekg(17, std::ios::beg);
+    file_.read(reinterpret_cast<char*>(buffer.data()), buffer.size());
+    auto ret = read_big_endian<int32_t>(buffer.data());
+    return ret;
+}

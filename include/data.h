@@ -28,6 +28,8 @@ public:
     int32_t read_batch_length();
     int32_t read_partition_leader_epoch();
     int8_t read_magic();
+    int32_t read_crc();
+
 private:
     int64_t base_offset_;
     std::ifstream file_;
