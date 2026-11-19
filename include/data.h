@@ -1,6 +1,7 @@
 #ifndef DATA_H
 #define DATA_H
 #include <algorithm>
+#include <memory>
 #include <stdint.h>
 #include <array>
 #include <vector>
@@ -15,10 +16,10 @@ struct DescrTopicPartitionReq {
     std::vector<std::string> topic_names;
 };
 
-struct Record {
-    std::string key;
-    std::string value;
-};
+// struct Record {
+//     std::string key;
+//     std::string value;
+// };
 class RecordBatch {
 public:
     RecordBatch(const std::string& path);
@@ -30,10 +31,46 @@ public:
     int8_t read_magic();
     int32_t read_crc();
     int16_t read_attributes();
+    int32_t read_last_offset_delta();
+    int64_t read_base_timestamp();
+    int64_t read_max_timestamp();
+    int64_t read_producer_id();
+    int16_t read_producer_epoch();
+    int32_t read_base_sequence();
+    int32_t read_records_length();
+
+public:
+    // One Record
+    int32_t record_length();
+    int8_t record_attributes();
+    int32_t record_timestamp_delta();
+    int32_t record_offset_delta();
+    int32_t record_key_length();
+    std::vector<uint8_t> record_key(); //TODO
+    int32_t record_value_length();
+    
+    // value
+    int8_t record_value_frame_version();
+    int8_t record_value_type();
+    int8_t record_value_version();
+    uint32_t record_value_name_length();
+    std::string record_value_name();
+    int16_t record_value_feature_level();
+    uint32_t record_value_tagged_fields_count();
+
+    // 
+public:
+    int32_t zigzag_decode(uint32_t val);
+    uint32_t zigzag_encode(int32_t val);
+    uint32_t read_unsigned_varint();
+
 private:
     int64_t base_offset_;
     std::ifstream file_;
-    std::vector<Record> records_;
+    // std::vector<Record> records_;
+
+private:
+    uint32_t record_value_name_length_;
 };
 
 void append_int16(std::vector<uint8_t>& data, int16_t value);
@@ -69,5 +106,125 @@ T read_big_endian(const uint8_t* buff) {
     }
     return val;
 }
+
+
+std::vector<uint8_t> read_file(const std::string& path);
+class Decoder {
+public:
+    explicit Decoder(const std::vector<uint8_t>& buffer)
+        : buffer_(buffer), pos_(0) 
+    {}
+    int64_t read_int64();
+    int32_t read_int32();
+    int16_t read_int16();
+    int8_t read_int8();
+    int32_t read_signed_varint();
+    uint32_t read_uint32_varint();
+    int32_t zigzag_decode(uint32_t val);
+    uint32_t zigzag_encode(int32_t val);
+    std::string read_compact_string(uint32_t length);
+private:
+    uint8_t read_byte();
+    std::vector<uint8_t> buffer_;
+    size_t pos_ = 0;
+
+};
+
+class Value {
+public:
+    Value() {};
+    Value(int8_t frame_version, int8_t frame_type)
+        : frame_version_(frame_version), type_(frame_type) {};
+    virtual ~Value() = default;
+    virtual void decode(Decoder& decoder) = 0;
+
+    int8_t get_frame_version() { return frame_version_;}
+    int8_t get_type() { return type_; }
+    
+    void set_frame_version(int8_t frame_version) { frame_version_ = frame_version; }
+    void set_type(int8_t type) { type_ = type; }
+
+    static std::unique_ptr<Value> create_value(int8_t frame_version, int8_t type, Decoder& decoder);
+private:
+    int8_t frame_version_;
+    int8_t type_;
+};
+
+class FeatureLevelRecord : public Value {
+public:
+    FeatureLevelRecord(int8_t frame_version, int8_t frame_type, Decoder& decoder);
+    void decode(Decoder& decoder) override;
+
+private: // type = 0x0c
+    int8_t version_;
+    uint32_t name_length_;
+    std::string name_;
+    int16_t feature_level_;
+    uint32_t tagged_fields_count_; // unsigned varint
+};
+
+class TopicRecord : public Value {
+public:
+    void decode(Decoder& decoder) override;
+
+private: // type = 0x02
+    int8_t version_;
+    uint32_t name_length_;
+    std::string topic_name_;
+    std::array<uint8_t, 16> topic_uuid_;
+    uint32_t tagged_fields_count_; 
+};
+
+class PartitionRecord : public Value {
+public:
+    void decode(Decoder& decoder) override;
+
+private: // type = 0x03
+    int8_t version_;
+    int32_t partition_id_;
+    std::array<uint8_t, 16> topic_uuid_;
+    uint32_t replica_array_length_; // the number of replicas in the replica array.
+    std::vector<int32_t> replica_array_;
+
+    uint32_t length_of_in_sync_replica_array_; // unsigned varint
+    std::vector<int32_t> in_sync_replica_array_;
+
+    uint32_t length_of_removing_replica_array_; // an unsigned variable size integer indicating the number of replicas in the Removing Replicas array.
+    uint32_t length_of_adding_replica_array_; // an unsigned variable size integer indicating the number of replicas in the Adding Replicas array.
+
+    int32_t leader_;
+    int32_t leader_epoch_;
+    int32_t partition_epoch_;
+
+    uint32_t length_of_Directories_array; // an unsigned variable size integer indicating the number of directories in the Directories array.
+    std::vector<std::array<uint8_t, 16>> directories_array_;
+
+    uint32_t tagged_ffield_cnt_; // unsigned varint 
+};
+
+
+class  Record {
+public: 
+    Record();
+    ~Record() = default;
+    void decode(Decoder& decoder);
+private:
+    int32_t length_;
+    int8_t attributes_;
+    int32_t timestamp_delta_;
+    int32_t offset_delta_;
+    int32_t key_length_;
+    std::vector<uint8_t> keys_;
+    int32_t value_length_;
+    std::unique_ptr<Value> value_;
+    int32_t headers_array_count_; // signed varint
+};
+
+
+class RecordBatchI {
+public:
+
+private:
+};
 
 #endif

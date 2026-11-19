@@ -1,5 +1,8 @@
 #include "../include/data.h"
+#include <array>
 #include <cstdint>
+#include <memory>
+#include <string>
 #include <vector>
 
 
@@ -221,6 +224,8 @@ int64_t RecordBatch::read_base_offset() {
     std::vector<uint8_t> buffer(8);
     file_.seekg(0, std::ios::beg);
     file_.read(reinterpret_cast<char*>(buffer.data()), buffer.size());
+    // Decoder decoder;
+    // auto val = decoder.read_int64(buffer.data());
     int64_t ret = read_big_endian<int64_t>(buffer.data());
     return ret;
 }
@@ -264,3 +269,296 @@ int16_t RecordBatch::read_attributes() {
     auto ret = read_big_endian<int16_t>(buffer.data());
     return ret;
 }
+
+int32_t RecordBatch::read_last_offset_delta() {
+    std::array<uint8_t, 4> buffer;
+    file_.seekg(23, std::ios::beg);
+    file_.read(reinterpret_cast<char*>(buffer.data()), buffer.size());
+    auto ret = read_big_endian<int32_t>(buffer.data());
+    return ret;
+}
+
+int64_t RecordBatch::read_base_timestamp() {
+    std::array<uint8_t, 8> buffer;
+    file_.seekg(27, std::ios::beg);
+    file_.read(reinterpret_cast<char*>(buffer.data()), buffer.size());
+    auto ret = read_big_endian<int64_t>(buffer.data());
+    return ret;
+}
+
+int64_t RecordBatch::read_max_timestamp() { 
+    std::array<uint8_t, 8> buffer;
+    file_.seekg(35, std::ios::beg);
+    file_.read(reinterpret_cast<char*>(buffer.data()), buffer.size());
+    auto ret = read_big_endian<int64_t>(buffer.data());
+    return ret;
+}
+
+int64_t RecordBatch::read_producer_id() { 
+    std::array<uint8_t, 8> buffer;
+    file_.seekg(43, std::ios::beg);
+    file_.read(reinterpret_cast<char*>(buffer.data()), buffer.size());
+    auto ret = read_big_endian<int64_t>(buffer.data());
+    return ret;
+}
+
+int16_t RecordBatch::read_producer_epoch() { 
+    std::array<uint8_t, 2> buffer;
+    file_.seekg(51, std::ios::beg);
+    file_.read(reinterpret_cast<char*>(buffer.data()), buffer.size());
+    auto ret = read_big_endian<int16_t>(buffer.data());
+    return ret;
+}
+
+int32_t RecordBatch::read_base_sequence() { 
+    std::array<uint8_t, 4> buffer;
+    file_.seekg(53, std::ios::beg);
+    file_.read(reinterpret_cast<char*>(buffer.data()), buffer.size());
+    auto ret = read_big_endian<int32_t>(buffer.data());
+    return ret;
+}
+
+int32_t RecordBatch::read_records_length() { 
+    std::array<uint8_t, 4> buffer;
+    file_.seekg(57, std::ios::beg);
+    file_.read(reinterpret_cast<char*>(buffer.data()), buffer.size());
+    auto ret = read_big_endian<int32_t>(buffer.data());
+    return ret;
+}
+
+int32_t RecordBatch::zigzag_decode(uint32_t val) {
+    return static_cast<int32_t>((val >> 1) ^ (-(val & 1)));
+}
+
+uint32_t RecordBatch::zigzag_encode(int32_t val) {
+    return static_cast<uint32_t>((val << 1) ^ (val >> 31));
+}
+
+uint32_t RecordBatch::read_unsigned_varint() { 
+    uint32_t ret = 0;
+    for (int i = 0; i < 5; i++) {
+        uint8_t byte;
+        file_.read(reinterpret_cast<char*>(&byte), 1);
+        ret |= ((byte & 0x7f) << (i * 7));
+        if ((byte & 0x80) == 0)
+            break;
+    }
+    return ret;
+}
+
+int32_t RecordBatch::record_length() {
+    uint32_t length = RecordBatch::read_unsigned_varint();
+    return RecordBatch::zigzag_decode(length);
+}
+
+int8_t RecordBatch::record_attributes() {
+    uint8_t byte;
+    file_.read(reinterpret_cast<char*>(&byte), 1);
+    return static_cast<int8_t>(byte);
+}
+
+int32_t RecordBatch::record_timestamp_delta() {
+    uint32_t length = RecordBatch::read_unsigned_varint();
+    return RecordBatch::zigzag_decode(length);
+}
+
+int32_t RecordBatch::record_offset_delta() {
+    uint32_t length = RecordBatch::read_unsigned_varint();
+    return RecordBatch::zigzag_decode(length);
+}
+
+int32_t RecordBatch::record_key_length() {
+    uint32_t length = RecordBatch::read_unsigned_varint();
+    return RecordBatch::zigzag_decode(length);
+}
+
+int32_t RecordBatch::record_value_length() {
+    uint32_t length = RecordBatch::read_unsigned_varint();
+    return RecordBatch::zigzag_decode(length);
+}
+
+int8_t RecordBatch::record_value_frame_version() {
+    uint8_t byte;
+    file_.read(reinterpret_cast<char*>(&byte), 1);
+    return static_cast<int8_t>(byte);
+}
+
+int8_t RecordBatch::record_value_type() {
+    uint8_t byte;
+    file_.read(reinterpret_cast<char*>(&byte), 1);
+    return static_cast<int8_t>(byte);
+}
+
+int8_t RecordBatch::record_value_version() {
+    uint8_t byte;
+    file_.read(reinterpret_cast<char*>(&byte), 1);
+    return static_cast<int8_t>(byte);
+}
+
+uint32_t RecordBatch::record_value_name_length() {
+    record_value_name_length_ = RecordBatch::read_unsigned_varint();
+    return record_value_name_length_;
+}
+
+std::string RecordBatch::record_value_name() {
+    uint32_t length = record_value_name_length_ - 1;
+    
+    std::string name(length, '\0');
+    file_.read(const_cast<char*>(name.data()), length);
+    
+    if (!name.empty() && name.back() == '\0') {
+        name.pop_back();
+    }
+
+    return name;
+}
+
+int16_t RecordBatch::record_value_feature_level() {
+    std::array<uint8_t, 2> buffer;
+    
+    file_.read(reinterpret_cast<char*>(buffer.data()), buffer.size());
+    // printf("\narray0: %0x\n", buffer[0]);
+    // printf("array1: %0x\n", buffer[1]);
+    return read_big_endian<int16_t>(buffer.data());
+}
+
+uint32_t RecordBatch::record_value_tagged_fields_count() {
+    return RecordBatch::read_unsigned_varint();
+}
+
+// ------------------ Decoder Begin ------------------
+int64_t Decoder::read_int64() { 
+    std::array<uint8_t, 8> buff;
+    for (int i = 0; i < 8; i++) {
+        buff[i] = Decoder::read_byte();
+    }
+    return read_big_endian<int64_t>(buff.data());
+}
+
+int32_t Decoder::read_int32() { 
+    std::array<uint8_t, 4> buffer;
+    for (int i = 0; i < 4; i++) {
+        buffer[i] = Decoder::read_byte();
+    }
+    return read_big_endian<int32_t>(buffer.data());
+}
+
+int16_t Decoder::read_int16() { 
+    std::array<uint8_t, 2> buffer;
+    for (int i = 0; i < 2; i++) {
+        buffer[i] = Decoder::read_byte();
+    }
+    return read_big_endian<int16_t>(buffer.data());
+}
+
+int8_t Decoder::read_int8() { 
+    std::array<uint8_t, 1> buffer;
+    for (int i = 0; i < 1; i++) {
+        buffer[i] = Decoder::read_byte();
+    }
+    return read_big_endian<int8_t>(buffer.data());
+}
+
+int32_t Decoder::zigzag_decode(uint32_t n) {
+    return static_cast<int32_t>((n >> 1) ^ (-(n & 1)));
+}
+
+uint32_t Decoder::zigzag_encode(int32_t n) {
+    return static_cast<uint32_t>((n << 1) ^ (n >> 31));
+}
+
+uint8_t Decoder::read_byte() {
+    if (pos_ >= buffer_.size()) {
+        std::cout << "buffer overrun" << std::endl;
+        return 0;
+    }
+    return buffer_[pos_++];
+}
+
+uint32_t Decoder::read_uint32_varint() {
+    uint32_t val = 0;
+    for (int i = 0; i < 5; i++) { 
+        uint8_t byte = read_byte();
+        val |= (byte & 0x7f) << (7 * i);
+        if ((byte & 0x80) == 0) {
+            break;
+        }
+    }
+    return val;
+}
+
+int32_t Decoder::read_signed_varint() { 
+    uint32_t val = Decoder::read_uint32_varint();
+    return Decoder::zigzag_decode(val);
+}
+
+std::string Decoder::read_compact_string(uint32_t length) {
+    uint32_t len = length - 1;
+    std::string str(len, '\0');
+    str.resize(len);
+    for (uint32_t i = 0; i < len; i++) {
+        str[i] = read_byte();
+    }
+    if (!str.empty() && str.back() == '\0') {
+        str.pop_back();
+    }
+    return str;
+}
+// ------------------ Decoder End ------------------
+
+std::vector<uint8_t> read_file(const std::string& path) {
+    std::ifstream file(path, std::ios::binary);
+    if (!file.is_open()) {
+        std::cerr << "Failed to open file: " << path << std::endl;
+        return {};
+    }
+    return {std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
+}
+
+
+
+
+
+// ------------------ Value begin ------------------
+std::unique_ptr<Value> Value::create_value(int8_t frame_version, int8_t type, Decoder& decoder) { 
+    switch (type){
+        case 0x0c:
+            return std::make_unique<FeatureLevelRecord>(frame_version, type, decoder);
+        default:
+            std::cout << "Unknown type: " << type << std::endl;
+            return nullptr;
+    }
+}
+void FeatureLevelRecord::decode(Decoder& decoder) {
+    version_ = decoder.read_int8();
+    name_length_ = decoder.read_uint32_varint();
+    name_ = decoder.read_compact_string(name_length_);
+    feature_level_ = decoder.read_int16();
+    tagged_fields_count_ = decoder.read_uint32_varint();
+}
+
+FeatureLevelRecord::FeatureLevelRecord(int8_t frame_version, int8_t frame_type, Decoder& decoder) {
+    this->set_frame_version(frame_version);
+    this->set_type(frame_type);
+    this->decode(decoder);
+}
+// ------------------ Value End ------------------
+
+
+// ------------------ Record begin ------------------
+void Record::decode(Decoder& decoder) {
+    length_ = decoder.read_signed_varint();
+    attributes_ = decoder.read_int8();
+    timestamp_delta_ = decoder.read_signed_varint();
+    offset_delta_ = decoder.read_signed_varint();
+    key_length_ = decoder.read_signed_varint();
+    std::cout << "key_length_: " << key_length_ << std::endl;
+    // TODO: key_ = decoder.read_bytes(key_length_);
+    value_length_ = decoder.read_signed_varint();
+    int8_t value_frame_version = decoder.read_int8();
+    int8_t value_type = decoder.read_int8();
+    value_ = Value::create_value(value_frame_version, value_type, decoder);
+    headers_array_count_ = decoder.read_signed_varint();
+}
+
+// ------------------ Record End ------------------
