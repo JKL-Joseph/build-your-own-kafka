@@ -102,17 +102,18 @@ int main(int argc, char* argv[]) {
     Decoder decoder(read_file(cluster_metadata_path));
     
     std::vector<RecordBatchI> record_batch_list;
+    int cnt = 0;
     while (decoder.pos() < decoder.size()) {
         std::cout << "pos: " << decoder.pos() << "buf_size: " << decoder.size() << std::endl;
         RecordBatchI record_batch;
         record_batch.decode(decoder);
+        
+        printf(">>>>>>>>>>>> RecordBatchI[%d] >>>>>>>>>>>>\n", cnt);
         record_batch.print_record_batch();
+        printf("<<<<<<<<<<<< RecordBatchI[%d] <<<<<<<<<<<<\n", cnt++);
         record_batch_list.push_back(std::move(record_batch)); 
     }
     
-    // RecordBatchI record_batchI;
-    // record_batchI.decode(decoder);
-    // record_batchI.print_record_batch();
     std::cout << "baseoffset: " << baseoffset << std::endl;
     std::cout << "batch length: " << batch_length << std::endl;
     std::cout << "partition leader epoch: " << par_leader_epoch << std::endl;

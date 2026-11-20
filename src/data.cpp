@@ -747,7 +747,7 @@ void RecordBatchI::decode(Decoder& decoder) {
 }
 
 void RecordBatchI::print_record_batch() { 
-    std::cout << ">>>>>>>>>>>> RecordBatchI >>>>>>>>>>>>" << std::endl;
+    // std::cout << ">>>>>>>>>>>> RecordBatchI >>>>>>>>>>>>" << std::endl;
     std::cout << "base_offset: " << base_offset_ << std::endl;
     std::cout << "batch_length: " << batch_length_ << std::endl;
     std::cout << "partition_leader_epoch: " << partition_leader_epoch_ << std::endl;
@@ -770,6 +770,6 @@ void RecordBatchI::print_record_batch() {
         printf("<<<<<<<< Record[%ld]: <<<<<<<<\n", i);
     }
 
-    std::cout << "<<<<<<<<<<<< RecordBatchI <<<<<<<<<<<<" << std::endl;
+    // std::cout << "<<<<<<<<<<<< RecordBatchI <<<<<<<<<<<<" << std::endl;
 }
 // <<<<<<<<<< RecordBatchI  <<<<<<<<<<
