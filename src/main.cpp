@@ -103,6 +103,7 @@ int main(int argc, char* argv[]) {
     
     std::vector<RecordBatchI> record_batch_list;
     while (decoder.pos() < decoder.size()) {
+        std::cout << "pos: " << decoder.pos() << "buf_size: " << decoder.size() << std::endl;
         RecordBatchI record_batch;
         record_batch.decode(decoder);
         record_batch.print_record_batch();
