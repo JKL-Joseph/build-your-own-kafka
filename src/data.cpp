@@ -626,7 +626,7 @@ void RecordBatchI::print_record_batch() {
     std::cout << "partition_leader_epoch: " << partition_leader_epoch_ << std::endl;
     printf("magic_byte: 0x%02x\n", magic_byte_);
     printf("crc: 0x%08x\n", crc_);
-    printf("attributes: 0x%02x\n");
+    printf("attributes: 0x%02x\n", attributes_);
     std::cout << "attributes: " << attributes_ << std::endl;
     std::cout << "last_offset_delta: " << last_offset_delta_ << std::endl;
     std::cout << "base_timestamp: " << base_timestamp_ << std::endl;
