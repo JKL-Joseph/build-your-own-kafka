@@ -100,9 +100,10 @@ int main(int argc, char* argv[]) {
     auto par_leader_epoch = record_batch.read_partition_leader_epoch();
     auto magic_byte = record_batch.read_magic();
     Decoder decoder(read_file(cluster_metadata_path));
-    std::cout << decoder.read_int64() << std::endl;
+    RecordBatchI record_batchI;
+    record_batchI.decode(decoder);
+    record_batchI.print_record_batch();
     std::cout << "baseoffset: " << baseoffset << std::endl;
-    std::cout << decoder.read_int32() << std::endl;
     std::cout << "batch length: " << batch_length << std::endl;
     std::cout << "partition leader epoch: " << par_leader_epoch << std::endl;
     std::cout << "magic byte: " << (int)magic_byte << std::endl;

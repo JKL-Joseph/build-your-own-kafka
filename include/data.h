@@ -144,6 +144,7 @@ public:
     void set_frame_version(int8_t frame_version) { frame_version_ = frame_version; }
     void set_type(int8_t type) { type_ = type; }
 
+    virtual void print_value() = 0;
     static std::unique_ptr<Value> create_value(int8_t frame_version, int8_t type, Decoder& decoder);
 private:
     int8_t frame_version_;
@@ -154,7 +155,7 @@ class FeatureLevelRecord : public Value {
 public:
     FeatureLevelRecord(int8_t frame_version, int8_t frame_type, Decoder& decoder);
     void decode(Decoder& decoder) override;
-
+    void print_value() override;
 private: // type = 0x0c
     int8_t version_;
     uint32_t name_length_;
@@ -208,6 +209,7 @@ public:
     Record();
     ~Record() = default;
     void decode(Decoder& decoder);
+    void print_record();
 private:
     int32_t length_;
     int8_t attributes_;
@@ -223,8 +225,25 @@ private:
 
 class RecordBatchI {
 public:
-
+    RecordBatchI();
+    ~RecordBatchI() = default;
+    void decode(Decoder& decoder);
+    void print_record_batch();
 private:
+    int64_t base_offset_;
+    int32_t batch_length_;
+    int32_t partition_leader_epoch_;
+    int8_t magic_byte_;
+    int32_t crc_;
+    int16_t attributes_;
+    int32_t last_offset_delta_;
+    int64_t base_timestamp_;
+    int64_t max_timestamp_;
+    int64_t producer_id_;
+    int16_t producer_epoch_;
+    int32_t base_sequence_;
+    int32_t records_length_; // number of records in this batch
+    std::vector<std::unique_ptr<Record>> records_;
 };
 
 #endif

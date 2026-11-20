@@ -1,10 +1,11 @@
 #include "../include/data.h"
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <string>
 #include <vector>
-
+#include <cstdio>
 
 
 void append_uint32(std::vector<uint8_t>& data, uint32_t value) {
@@ -426,7 +427,7 @@ uint32_t RecordBatch::record_value_tagged_fields_count() {
     return RecordBatch::read_unsigned_varint();
 }
 
-// ------------------ Decoder Begin ------------------
+// >>>>>>>>>> Decoder Begin >>>>>>>>>>
 int64_t Decoder::read_int64() { 
     std::array<uint8_t, 8> buff;
     for (int i = 0; i < 8; i++) {
@@ -504,7 +505,7 @@ std::string Decoder::read_compact_string(uint32_t length) {
     }
     return str;
 }
-// ------------------ Decoder End ------------------
+// <<<<<<<<<< Decoder End <<<<<<<<<<
 
 std::vector<uint8_t> read_file(const std::string& path) {
     std::ifstream file(path, std::ios::binary);
@@ -519,7 +520,13 @@ std::vector<uint8_t> read_file(const std::string& path) {
 
 
 
-// ------------------ Value begin ------------------
+// >>>>>>>>>> Value begin >>>>>>>>>>
+void Value::print_value() { 
+    std::cout << ">>>>>>>>>> Value >>>>>>>>>> "<< std::endl;
+    printf("frame version: 0x%02x\n", this->get_frame_version());
+    printf("type: 0x%02x\n", this->get_type());
+    std::cout << "<<<<<<<<<< Value <<<<<<<<<< "<< std::endl;
+}
 std::unique_ptr<Value> Value::create_value(int8_t frame_version, int8_t type, Decoder& decoder) { 
     switch (type){
         case 0x0c:
@@ -542,10 +549,22 @@ FeatureLevelRecord::FeatureLevelRecord(int8_t frame_version, int8_t frame_type, 
     this->set_type(frame_type);
     this->decode(decoder);
 }
-// ------------------ Value End ------------------
+
+void FeatureLevelRecord::print_value() { 
+    std::cout << ">>>>>> Value [FeatureLevelRecord] >>>>>> "<< std::endl;
+    printf("frame version: 0x%02x\n", this->get_frame_version());
+    printf("type: 0x%02x\n", this->get_type());
+    printf("version: 0x%02x\n", this->version_);
+    std::cout << "name length: " << this->name_length_ << std::endl;
+    std::cout << "name: " << this->name_ << std::endl;
+    std::cout << "feature level: " << this->feature_level_ << std::endl;
+    std::cout << "tagged fields cnt: " << this->tagged_fields_count_ << std::endl;
+    std::cout << "<<<<<< Value [FeatureLevelRecord] <<<<<< " << std::endl;
+};
+// <<<<<<<<<< Value End <<<<<<<<<<
 
 
-// ------------------ Record begin ------------------
+// >>>>>>>>>> Record begin >>>>>>>>>>
 void Record::decode(Decoder& decoder) {
     length_ = decoder.read_signed_varint();
     attributes_ = decoder.read_int8();
@@ -561,4 +580,68 @@ void Record::decode(Decoder& decoder) {
     headers_array_count_ = decoder.read_signed_varint();
 }
 
-// ------------------ Record End ------------------
+void Record::print_record() {
+    // std::cout << ">>>>>>>> Record: >>>>>>>>" << std::endl;
+    std::cout << "length: " << length_ << std::endl;
+    printf("attributes: 0x%02x\n", attributes_);
+    std::cout << "timestamp_delta: " << timestamp_delta_ << std::endl;
+    std::cout << "offset delta: " << offset_delta_ << std::endl;
+    std::cout << "key length: " << key_length_ << std::endl;
+    // TODO: print key
+    std::cout << "value length: " << value_length_ << std::endl;
+    value_->print_value();
+    std::cout << "headers array count: " << headers_array_count_ << std::endl;
+    // std::cout << "<<<<<<<< Record: <<<<<<<<" << std::endl;
+}
+// <<<<<<<<<< Record End <<<<<<<<<<
+
+
+
+// >>>>>>>>>> RecordBatchI  >>>>>>>>>>
+void RecordBatchI::decode(Decoder& decoder) {
+    base_offset_ = decoder.read_int64();
+    batch_length_ = decoder.read_int32();
+    partition_leader_epoch_ = decoder.read_int32();
+    magic_byte_ = decoder.read_int8();
+    crc_ = decoder.read_int32();
+    attributes_ = decoder.read_int16();
+    last_offset_delta_ = decoder.read_int32();
+    base_timestamp_ = decoder.read_int64();
+    max_timestamp_ = decoder.read_int64();
+    producer_id_ = decoder.read_int64();
+    producer_epoch_ = decoder.read_int16();
+    base_sequence_ = decoder.read_int32();
+    records_length_ = decoder.read_int32();
+    for (int i = 0; i < records_length_; i++) {
+        auto record = std::make_unique<Record>();
+        record->decode(decoder);
+        records_.push_back(std::move(record));
+    }
+}
+
+void RecordBatchI::print_record_batch() { 
+    std::cout << ">>>>>>>>>>>> RecordBatchI <<<<<<<<<<<" << std::endl;
+    std::cout << "base_offset: " << base_offset_ << std::endl;
+    std::cout << "batch_length: " << batch_length_ << std::endl;
+    std::cout << "partition_leader_epoch: " << partition_leader_epoch_ << std::endl;
+    printf("magic_byte: 0x%02x\n", magic_byte_);
+    printf("crc: 0x%08x\n", crc_);
+    printf("attributes: 0x%02x\n");
+    std::cout << "last_offset_delta: " << last_offset_delta_ << std::endl;
+    std::cout << "base_timestamp: " << base_timestamp_ << std::endl;
+    std::cout << "max_timestamp: " << max_timestamp_ << std::endl;
+    printf("producer_id: 0x%016x\n", static_cast<uint64_t>(producer_id_));
+    std::cout << "producer_id: " << producer_id_ << std::endl;
+    std::cout << "producer_epoch: " << producer_epoch_ << std::endl;
+    std::cout << "base_sequence: " << base_sequence_ << std::endl;
+    std::cout << "records_length_: " << records_length_ << std::endl;
+    
+    for (size_t i = 0; i < records_.size(); i++) {
+        printf(">>>>>>>> Record[%ld]: >>>>>>>>", i);
+        records_[i]->print_record();
+        printf("<<<<<<<< Record[%ld]: <<<<<<<<", i);
+    }
+
+    std::cout << "<<<<<<<<<<<< RecordBatchI <<<<<<<<<<<<" << std::endl;
+}
+// <<<<<<<<<< RecordBatchI  <<<<<<<<<<
