@@ -240,6 +240,15 @@ class RecordBatchI {
 public:
     RecordBatchI() = default;
     ~RecordBatchI() = default;
+
+    // 禁止拷贝
+    RecordBatchI(const RecordBatchI&) = delete;
+    RecordBatchI& operator=(const RecordBatchI&) = delete;
+
+    // 允许移动
+    RecordBatchI(RecordBatchI&&) noexcept = default;
+    RecordBatchI& operator=(RecordBatchI&&) noexcept = default;
+    
     void decode(Decoder& decoder);
     void print_record_batch();
 private:
