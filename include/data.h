@@ -206,7 +206,7 @@ private: // type = 0x03
 
 class  Record {
 public: 
-    Record();
+    Record() {};
     ~Record() = default;
     void decode(Decoder& decoder);
     void print_record();
