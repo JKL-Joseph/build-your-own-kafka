@@ -110,9 +110,9 @@ int main(int argc, char* argv[]) {
         record_batch_list.push_back(std::move(record_batch)); 
     }
     
-    RecordBatchI record_batchI;
-    record_batchI.decode(decoder);
-    record_batchI.print_record_batch();
+    // RecordBatchI record_batchI;
+    // record_batchI.decode(decoder);
+    // record_batchI.print_record_batch();
     std::cout << "baseoffset: " << baseoffset << std::endl;
     std::cout << "batch length: " << batch_length << std::endl;
     std::cout << "partition leader epoch: " << par_leader_epoch << std::endl;
