@@ -627,6 +627,7 @@ void RecordBatchI::print_record_batch() {
     printf("magic_byte: 0x%02x\n", magic_byte_);
     printf("crc: 0x%08x\n", crc_);
     printf("attributes: 0x%02x\n");
+    std::cout << "attributes: " << attributes_ << std::endl;
     std::cout << "last_offset_delta: " << last_offset_delta_ << std::endl;
     std::cout << "base_timestamp: " << base_timestamp_ << std::endl;
     std::cout << "max_timestamp: " << max_timestamp_ << std::endl;
