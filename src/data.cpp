@@ -582,7 +582,7 @@ void TopicRecord::decode(Decoder& decoder) {
     // std::cout << ">>>>>>> decode: Value [TopicRecord] >>>>>>> " << std::endl;
     version_ = decoder.read_int8();
     name_length_ = decoder.read_uint32_varint();
-    std::string topic_name = decoder.read_compact_string(name_length_);
+    topic_name_ = decoder.read_compact_string(name_length_);
     topic_uuid_ = decoder.read_uuid();
     tagged_fields_count_ = decoder.read_uint32_varint();
     // std::cout << "<<<<<<< Value [TopicRecord] <<<<<<< " << std::endl;
