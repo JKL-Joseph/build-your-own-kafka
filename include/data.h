@@ -225,7 +225,7 @@ private:
 
 class RecordBatchI {
 public:
-    RecordBatchI();
+    RecordBatchI() = default;
     ~RecordBatchI() = default;
     void decode(Decoder& decoder);
     void print_record_batch();
