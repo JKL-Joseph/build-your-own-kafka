@@ -432,9 +432,9 @@ int64_t Decoder::read_int64() {
     std::array<uint8_t, 8> buff;
     for (int i = 0; i < 8; i++) {
         buff[i] = Decoder::read_byte();
-        printf("%02X ", buff[i]);
+        // printf("%02X ", buff[i]);
     }
-    printf("\n");
+    // printf("\n");
     return read_big_endian<int64_t>(buff.data());
 }
 
@@ -601,9 +601,7 @@ void Record::print_record() {
 
 // >>>>>>>>>> RecordBatchI  >>>>>>>>>>
 void RecordBatchI::decode(Decoder& decoder) {
-    std::cout <<"debug1" << std::endl;
     base_offset_ = decoder.read_int64();
-    std::cout <<"debug2" << std::endl;
     batch_length_ = decoder.read_int32();
     partition_leader_epoch_ = decoder.read_int32();
     magic_byte_ = decoder.read_int8();
