@@ -100,6 +100,15 @@ int main(int argc, char* argv[]) {
     auto par_leader_epoch = record_batch.read_partition_leader_epoch();
     auto magic_byte = record_batch.read_magic();
     Decoder decoder(read_file(cluster_metadata_path));
+    
+    std::vector<RecordBatchI> record_batch_list;
+    while (decoder.pos() < decoder.size()) {
+        RecordBatchI record_batch;
+        record_batch.decode(decoder);
+        record_batch.print_record_batch();
+        record_batch_list.push_back(record_batch); 
+    }
+    
     RecordBatchI record_batchI;
     record_batchI.decode(decoder);
     record_batchI.print_record_batch();
@@ -150,7 +159,7 @@ int main(int argc, char* argv[]) {
     // 3 body
     int32_t message_size;
     message_size = response_body.size() + ((api_key == 75) ? 5 : 4);
-    std::cout << "message size:"<< message_size << std::endl;
+    std::cout << "message size: "<< message_size << std::endl;
     append_big_endian<int32_t>(response, message_size);
     response.insert(response.end(), correlation_id_received.begin(), correlation_id_received.end());
     if (api_key == 75) response.push_back((uint8_t)(0x00));

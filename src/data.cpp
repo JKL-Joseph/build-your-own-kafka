@@ -507,6 +507,14 @@ std::string Decoder::read_compact_string(uint32_t length) {
     }
     return str;
 }
+
+std::array<uint8_t, 16> Decoder::read_uuid() { 
+    std::array<uint8_t, 16> uuid;
+    for (size_t i = 0; i < 16; i++) {
+        uuid[i] = read_byte();
+    }
+    return uuid;
+}
 // <<<<<<<<<< Decoder End <<<<<<<<<<
 
 std::vector<uint8_t> read_file(const std::string& path) {
@@ -533,6 +541,10 @@ std::unique_ptr<Value> Value::create_value(int8_t frame_version, int8_t type, De
     switch (type){
         case 0x0c:
             return std::make_unique<FeatureLevelRecord>(frame_version, type, decoder);
+        case 0x02:
+            return std::make_unique<TopicRecord>(frame_version, type, decoder);
+        case 0x03:
+            return std::make_unique<PartitionRecord>(frame_version, type, decoder);
         default:
             std::cout << "Unknown type: " << type << std::endl;
             return nullptr;
@@ -563,6 +575,118 @@ void FeatureLevelRecord::print_value() {
     std::cout << "tagged fields cnt: " << this->tagged_fields_count_ << std::endl;
     std::cout << "<<<<<< Value [FeatureLevelRecord] <<<<<< " << std::endl;
 };
+
+
+void TopicRecord::decode(Decoder& decoder) {
+    // std::cout << ">>>>>>> decode: Value [TopicRecord] >>>>>>> " << std::endl;
+    version_ = decoder.read_int8();
+    name_length_ = decoder.read_uint32_varint();
+    std::string topic_name = decoder.read_compact_string(name_length_);
+    topic_uuid_ = decoder.read_uuid();
+    tagged_fields_count_ = decoder.read_uint32_varint();
+    // std::cout << "<<<<<<< Value [TopicRecord] <<<<<<< " << std::endl;
+}
+
+TopicRecord::TopicRecord(int8_t frame_version, int8_t type, Decoder& decoder) {
+    this->set_frame_version(frame_version);
+    this->set_type(type);
+    this->decode(decoder);
+}
+
+void TopicRecord::print_value() { 
+    std::cout << ">>>>>> Value [TopicRecord] >>>>>> "<< std::endl;
+    printf("frame version: 0x%02x\n", this->get_frame_version());
+    printf("type: 0x%02x\n", this->get_type());
+    printf("version: 0x%02x\n", this->version_);
+    std::cout << "name length: " << this->name_length_ << std::endl;
+    std::cout << "topic name: " << this->topic_name_ << std::endl;
+    std::cout << "topic uuid: ";
+    for (int i = 0; i < this->topic_uuid_.size(); i++) {
+        printf("%02x", this->topic_uuid_[i]);
+    }
+    std::cout << std::endl;
+    std::cout << "tagged fields cnt: " << this->tagged_fields_count_ << std::endl;
+    std::cout << "<<<<<< Value [TopicRecord] <<<<<< " << std::endl;
+};
+
+void PartitionRecord::decode(Decoder& decoder) {
+    // std::cout << ">>>>>>> Value [PartitionRecord] >>>>>>> " << std::endl;
+    version_ = decoder.read_int8();
+    partition_id_ = decoder.read_int32();
+    topic_uuid_ = decoder.read_uuid();
+    
+    replica_array_length_ = decoder.read_uint32_varint();
+    for (size_t i = 0; i < replica_array_length_ - 1; i++) {
+        int32_t element = decoder.read_int32();
+        replica_array_.push_back(element);
+    }
+    
+    length_of_in_sync_replica_array_ = decoder.read_uint32_varint();
+    for (size_t i = 0; i < length_of_in_sync_replica_array_ - 1; i++) {
+        int32_t element = decoder.read_int32();
+        in_sync_replica_array_.push_back(element);
+    }
+
+    length_of_removing_replica_array_ = decoder.read_uint32_varint();
+    length_of_adding_replica_array_ = decoder.read_uint32_varint();
+
+    leader_ = decoder.read_int32();
+    leader_epoch_ = decoder.read_int32();
+    partition_epoch_ = decoder.read_int32();
+
+    length_of_Directories_array_ = decoder.read_uint32_varint();
+    for (size_t i = 0; i < length_of_Directories_array_ - 1; i++) {
+        std::array<uint8_t, 16> element = decoder.read_uuid();
+        directories_array_.push_back(element);
+    }
+
+    tagged_field_cnt_ = decoder.read_uint32_varint();
+    // std::cout << "<<<<<<< Value [PartitionRecord] <<<<<<< " << std::endl;
+}
+
+PartitionRecord::PartitionRecord(int8_t frame_version, int8_t type, Decoder& decoder) {
+    this->set_frame_version(frame_version);
+    this->set_type(type);
+    this->decode(decoder);
+}
+
+void PartitionRecord::print_value() { 
+    std::cout << ">>>>>> Value [PartitionRecord] >>>>>> "<< std::endl;
+    printf("frame version: 0x%02x\n", this->get_frame_version());
+    printf("type: 0x%02x\n", this->get_type());
+    printf("version: 0x%02x\n", this->version_);
+    std::cout << "topic uuid: ";
+    for (int i = 0; i < this->topic_uuid_.size(); i++) {
+        printf("%02x", this->topic_uuid_[i]);
+    }
+    std::cout << "replica_array_length: " << this->replica_array_length_ << std::endl;
+    for (size_t i = 0; i < replica_array_.size(); i++) {
+        printf("replica_array[%d]: %d\n", i, replica_array_[i]);
+    }
+ 
+    std::cout << "length_of_in_sync_replica_array_: " << this->length_of_in_sync_replica_array_ << std::endl;
+    for (size_t i = 0; i < in_sync_replica_array_.size(); i++) {
+        printf("in_sync_replica_array_[%d]: %d\n", i, in_sync_replica_array_[i]);
+    }
+
+    std::cout << "length_of_removing_replica_array: " << length_of_removing_replica_array_ << std::endl;
+    std::cout << "length_of_adding_replica_array: " << length_of_adding_replica_array_ << std::endl;
+    std::cout << "leader: " << leader_ << std::endl;
+    std::cout << "leader_epoch_: " << leader_epoch_ << std::endl;
+    std::cout << "partition_epoch_: " << partition_epoch_ << std::endl;
+
+    std::cout << "length_of_Directories_array_: " << length_of_Directories_array_ << std::endl;
+    for (int i = 0; i < directories_array_.size(); i++) {
+        printf("directories_array_[%d]: ", i);
+        for (int j = 0; j < directories_array_[i].size(); j++) {
+            printf("%02x", directories_array_[i][j]);
+        }
+        printf("\n");
+    }
+
+    std::cout << "tagged_field_cnt_: " << this->tagged_field_cnt_ << std::endl;
+    std::cout << "<<<<<< Value [PartitionRecord] <<<<<< " << std::endl;
+}
 // <<<<<<<<<< Value End <<<<<<<<<<
 
 

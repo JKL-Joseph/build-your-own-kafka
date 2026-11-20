@@ -123,6 +123,11 @@ public:
     int32_t zigzag_decode(uint32_t val);
     uint32_t zigzag_encode(int32_t val);
     std::string read_compact_string(uint32_t length);
+    std::array<uint8_t, 16> read_uuid();
+
+public:
+    size_t size() { return buffer_.size(); }
+    size_t pos() { return pos_; }
 private:
     uint8_t read_byte();
     std::vector<uint8_t> buffer_;
@@ -154,6 +159,8 @@ private:
 class FeatureLevelRecord : public Value {
 public:
     FeatureLevelRecord(int8_t frame_version, int8_t frame_type, Decoder& decoder);
+    ~FeatureLevelRecord() override = default;
+
     void decode(Decoder& decoder) override;
     void print_value() override;
 private: // type = 0x0c
@@ -166,8 +173,11 @@ private: // type = 0x0c
 
 class TopicRecord : public Value {
 public:
-    void decode(Decoder& decoder) override;
+    TopicRecord(int8_t frame_version, int8_t frame_type, Decoder& decoder);    
+    ~TopicRecord() override = default;
 
+    void decode(Decoder& decoder) override;
+    void print_value() override;
 private: // type = 0x02
     int8_t version_;
     uint32_t name_length_;
@@ -178,8 +188,11 @@ private: // type = 0x02
 
 class PartitionRecord : public Value {
 public:
-    void decode(Decoder& decoder) override;
+    PartitionRecord(int8_t frame_version, int8_t frame_type, Decoder& decoder);    
+    ~PartitionRecord() override = default;
 
+    void decode(Decoder& decoder) override;
+    void print_value() override;
 private: // type = 0x03
     int8_t version_;
     int32_t partition_id_;
@@ -197,10 +210,10 @@ private: // type = 0x03
     int32_t leader_epoch_;
     int32_t partition_epoch_;
 
-    uint32_t length_of_Directories_array; // an unsigned variable size integer indicating the number of directories in the Directories array.
+    uint32_t length_of_Directories_array_; // an unsigned variable size integer indicating the number of directories in the Directories array.
     std::vector<std::array<uint8_t, 16>> directories_array_;
 
-    uint32_t tagged_ffield_cnt_; // unsigned varint 
+    uint32_t tagged_field_cnt_; // unsigned varint 
 };
 
 
