@@ -601,7 +601,9 @@ void Record::print_record() {
 
 // >>>>>>>>>> RecordBatchI  >>>>>>>>>>
 void RecordBatchI::decode(Decoder& decoder) {
+    std::cout <<"debug1" << std::endl;
     base_offset_ = decoder.read_int64();
+    std::cout <<"debug2" << std::endl;
     batch_length_ = decoder.read_int32();
     partition_leader_epoch_ = decoder.read_int32();
     magic_byte_ = decoder.read_int8();
