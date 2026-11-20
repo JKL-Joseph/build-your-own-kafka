@@ -637,9 +637,9 @@ void RecordBatchI::print_record_batch() {
     std::cout << "records_length_: " << records_length_ << std::endl;
     
     for (size_t i = 0; i < records_.size(); i++) {
-        printf(">>>>>>>> Record[%ld]: >>>>>>>>", i);
+        printf(">>>>>>>> Record[%ld]: >>>>>>>>\n", i);
         records_[i]->print_record();
-        printf("<<<<<<<< Record[%ld]: <<<<<<<<", i);
+        printf("<<<<<<<< Record[%ld]: <<<<<<<<\n", i);
     }
 
     std::cout << "<<<<<<<<<<<< RecordBatchI <<<<<<<<<<<<" << std::endl;
