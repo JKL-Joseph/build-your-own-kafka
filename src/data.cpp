@@ -472,6 +472,7 @@ uint32_t Decoder::zigzag_encode(int32_t n) {
 
 uint8_t Decoder::read_byte() {
     if (pos_ >= buffer_.size()) {
+        std::cout << "pos: " << pos_ << " buffer size: " << buffer_.size() << std::endl;
         std::cout << "buffer overrun" << std::endl;
         return 0;
     }
