@@ -111,7 +111,7 @@ std::vector<uint8_t> build_describe_topic_partitions_body(const std::vector<std:
     // Each topic in the topics array contains:
     // | error_code | topic_name | topic_id | is_internal | partitions | topic_authorized_operations | TAG_BUFFER |
     for (auto topic_name : topic_names) {
-        std::cout << "topic_name: " << topic_name << std::endl;
+        std::cout << "topic name(req): " << topic_name << std::endl;
         std::vector<uint8_t> topic;
         // error_code
         append_big_endian<int16_t>(topic, (int16_t)3); 
