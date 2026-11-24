@@ -12,10 +12,11 @@ void MetadataManager::fill_topic_id_map(const std::shared_ptr<TopicRecord>& valu
 
 void MetadataManager::print() {
     for (auto& [topic_name, topic_uuid] : topic_name_to_uuid_) {
-        std::cout << "topic_name: " << topic_name << " topic_uuid: ";
+        std::cout << "----- topic_name: " << topic_name << " topic_uuid: ";
         for (auto& byte : topic_uuid) {
             std::cout << std::hex << static_cast<int>(byte);
         }
+        std::cout << " -----";
         std::cout << std::endl;
     }
 }
