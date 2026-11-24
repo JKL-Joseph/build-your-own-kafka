@@ -539,14 +539,14 @@ void Value::print_value() {
     printf("type: 0x%02x\n", this->get_type());
     std::cout << "<<<<<<<<<< Value <<<<<<<<<< "<< std::endl;
 }
-std::unique_ptr<Value> Value::create_value(int8_t frame_version, int8_t type, Decoder& decoder) { 
+std::shared_ptr<Value> Value::create_value(int8_t frame_version, int8_t type, Decoder& decoder) { 
     switch (type){
         case 0x0c:
-            return std::make_unique<FeatureLevelRecord>(frame_version, type, decoder);
+            return std::make_shared<FeatureLevelRecord>(frame_version, type, decoder);
         case 0x02:
-            return std::make_unique<TopicRecord>(frame_version, type, decoder);
+            return std::make_shared<TopicRecord>(frame_version, type, decoder);
         case 0x03:
-            return std::make_unique<PartitionRecord>(frame_version, type, decoder);
+            return std::make_shared<PartitionRecord>(frame_version, type, decoder);
         default:
             std::cout << "Unknown type: " << type << std::endl;
             return nullptr;

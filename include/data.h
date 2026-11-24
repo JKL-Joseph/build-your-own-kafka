@@ -150,7 +150,7 @@ public:
     void set_type(int8_t type) { type_ = type; }
 
     virtual void print_value() = 0;
-    static std::unique_ptr<Value> create_value(int8_t frame_version, int8_t type, Decoder& decoder);
+    static std::shared_ptr<Value> create_value(int8_t frame_version, int8_t type, Decoder& decoder);
 private:
     int8_t frame_version_;
     int8_t type_;
@@ -231,7 +231,7 @@ private:
     int32_t key_length_;
     std::vector<uint8_t> keys_;
     int32_t value_length_;
-    std::unique_ptr<Value> value_;
+    std::shared_ptr<Value> value_;
     int32_t headers_array_count_; // signed varint
 };
 
@@ -242,8 +242,8 @@ public:
     ~RecordBatchI() = default;
 
     // 禁止拷贝
-    RecordBatchI(const RecordBatchI&) = delete;
-    RecordBatchI& operator=(const RecordBatchI&) = delete;
+    RecordBatchI(const RecordBatchI&) = default;
+    RecordBatchI& operator=(const RecordBatchI&) = default;
 
     // 允许移动
     RecordBatchI(RecordBatchI&&) noexcept = default;
@@ -251,6 +251,7 @@ public:
     
     void decode(Decoder& decoder);
     void print_record_batch();
+    const std::vector<std::shared_ptr<Record>>& get_records() {return records_;};
 private:
     int64_t base_offset_;
     int32_t batch_length_;
@@ -265,7 +266,7 @@ private:
     int16_t producer_epoch_;
     int32_t base_sequence_;
     int32_t records_length_; // number of records in this batch
-    std::vector<std::unique_ptr<Record>> records_;
+    std::vector<std::shared_ptr<Record>> records_;
 };
 
 #endif
