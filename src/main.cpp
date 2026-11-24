@@ -11,6 +11,7 @@
 #include <sys/types.h>
 #include <vector>
 #include "../include/data.h"
+#include "../include/metadata_manager.h"
 #include <filesystem>
 #include <fstream>
 int main(int argc, char* argv[]) {
@@ -114,6 +115,8 @@ int main(int argc, char* argv[]) {
         record_batch_list.push_back(std::move(record_batch)); 
     }
     
+    MetadataManager metadata_manager;
+    metadata_manager.fill(record_batch_list);
     // std::cout << "baseoffset: " << baseoffset << std::endl;
     // std::cout << "batch length: " << batch_length << std::endl;
     // std::cout << "partition leader epoch: " << par_leader_epoch << std::endl;

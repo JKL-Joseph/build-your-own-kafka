@@ -178,6 +178,8 @@ public:
 
     void decode(Decoder& decoder) override;
     void print_value() override;
+    std::string get_topic_name() {return topic_name_;};
+    std::array<uint8_t, 16> get_topic_uuid() {return topic_uuid_;};
 private: // type = 0x02
     int8_t version_;
     uint32_t name_length_;
@@ -193,6 +195,8 @@ public:
 
     void decode(Decoder& decoder) override;
     void print_value() override;
+
+    std::array<uint8_t, 16> get_topic_uuid() {return topic_uuid_;};
 private: // type = 0x03
     int8_t version_;
     int32_t partition_id_;
@@ -223,6 +227,7 @@ public:
     ~Record() = default;
     void decode(Decoder& decoder);
     void print_record();
+    const std::shared_ptr<Value>& get_value() const { return value_;};
 private:
     int32_t length_;
     int8_t attributes_;
@@ -251,7 +256,7 @@ public:
     
     void decode(Decoder& decoder);
     void print_record_batch();
-    const std::vector<std::shared_ptr<Record>>& get_records() {return records_;};
+    const std::vector<std::shared_ptr<Record>>& get_records() const {return records_;};
 private:
     int64_t base_offset_;
     int32_t batch_length_;

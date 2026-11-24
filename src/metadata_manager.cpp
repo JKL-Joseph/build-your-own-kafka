@@ -4,9 +4,42 @@ size_t MetadataManager::TopicIdHash::operator()(const std::array<uint8_t, 16>& i
     return std::hash<std::string_view>{}(id_view);
 }
 
+void MetadataManager::fill_topic_id_map(const std::shared_ptr<TopicRecord>& value) {
+    std::string topic_name = value->get_topic_name();
+    std::array<uint8_t, 16> topic_uuid = value->get_topic_uuid();
+    topic_name_to_uuid_[topic_name] = topic_uuid;
+}
 void MetadataManager::fill(const std::vector<RecordBatchI>& record_batch_list) { 
     for (const auto& record_batch : record_batch_list) {
-        std::vector<std::unique_ptr<Record>> records = record_batch.get_records();
-        
+        std::vector<std::shared_ptr<Record>> records = record_batch.get_records();
+        for (auto& record : records) {
+            auto value = record->get_value();
+            switch (value->get_type()) {
+                case 0x0c: // FeatureLevelRecord
+                {
+                    break;
+                }
+
+                case 0x02: // TopicRecord
+                {
+                    auto record_value = std::dynamic_pointer_cast<TopicRecord>(value);
+                    MetadataManager::fill_topic_id_map(record_value);
+                    break;
+                }
+                    
+                case 0x03: // PartitionRecord
+                {
+                    auto record_value = std::dynamic_pointer_cast<PartitionRecord>(value);
+                    std::array<uint8_t, 16> topic_uuid = record_value->get_topic_uuid();
+                    topic_uuid_to_partitions_[topic_uuid].push_back(value);
+                    break;
+                }
+
+                default:
+                    std::cout << "Unknown record type: " << std::hex << value->get_type() << std::endl;
+                    break;
+            }
+        }
     }
 }
+
