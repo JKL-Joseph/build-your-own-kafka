@@ -9,6 +9,16 @@ void MetadataManager::fill_topic_id_map(const std::shared_ptr<TopicRecord>& valu
     std::array<uint8_t, 16> topic_uuid = value->get_topic_uuid();
     topic_name_to_uuid_[topic_name] = topic_uuid;
 }
+
+void MetadataManager::print() {
+    for (auto& [topic_name, topic_uuid] : topic_name_to_uuid_) {
+        std::cout << "topic_name: " << topic_name << " topic_uuid: ";
+        for (auto& byte : topic_uuid) {
+            std::cout << std::hex << static_cast<int>(byte);
+        }
+        std::cout << std::endl;
+    }
+}
 void MetadataManager::fill(const std::vector<RecordBatchI>& record_batch_list) { 
     for (const auto& record_batch : record_batch_list) {
         std::vector<std::shared_ptr<Record>> records = record_batch.get_records();

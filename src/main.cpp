@@ -117,6 +117,7 @@ int main(int argc, char* argv[]) {
     
     MetadataManager metadata_manager;
     metadata_manager.fill(record_batch_list);
+    metadata_manager.print();
     // std::cout << "baseoffset: " << baseoffset << std::endl;
     // std::cout << "batch length: " << batch_length << std::endl;
     // std::cout << "partition leader epoch: " << par_leader_epoch << std::endl;
