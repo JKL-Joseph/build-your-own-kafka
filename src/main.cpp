@@ -95,11 +95,6 @@ int main(int argc, char* argv[]) {
     
 
     std::string cluster_metadata_path = "/tmp/kraft-combined-logs/__cluster_metadata-0/00000000000000000000.log";
-    // RecordBatch record_batch(cluster_metadata_path);
-    // int64_t baseoffset = record_batch.read_base_offset();
-    // auto batch_length = record_batch.read_batch_length();
-    // auto par_leader_epoch = record_batch.read_partition_leader_epoch();
-    // auto magic_byte = record_batch.read_magic();
     Decoder decoder(read_file(cluster_metadata_path));
     
     std::vector<RecordBatchI> record_batch_list;
@@ -117,7 +112,7 @@ int main(int argc, char* argv[]) {
     
     MetadataManager metadata_manager;
     metadata_manager.fill(record_batch_list);
-    metadata_manager.print();
+    // metadata_manager.print();
     std::vector<uint8_t> response;
     std::vector<uint8_t> response_body;    
     if (api_key == 75) { // "DescribeTopicPartitions" request
