@@ -163,7 +163,9 @@ std::vector<uint8_t> build_partition_array(const std::string& topic_name, Metada
             continue;
         }
         // 1 error code
+        // std::cout << "["<< __FILE__ << ":" << __LINE__ << "]: " <<  << std::endl;
         append_big_endian<int16_t>(partition_array_body, (int16_t)0); 
+
         // 2 partition index
         append_big_endian<int32_t>(partition_array_body, partition_value->get_partition_id());
         // 3 leader ID
