@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <cstdlib>
@@ -117,7 +118,9 @@ int main(int argc, char* argv[]) {
     std::vector<uint8_t> response_body;    
     if (api_key == 75) { // "DescribeTopicPartitions" request
         auto parse_descri_topic_req = parse_describe_topic_partitions_req(client_fd);
-        response_body = build_describe_topic_partitions_body(parse_descri_topic_req.topic_names, metadata_manager);
+        std::vector<std::string> topic_names = parse_descri_topic_req.topic_names;
+        std::sort(topic_names.begin(), topic_names.end());
+        response_body = build_describe_topic_partitions_body(topic_names, metadata_manager);
     } else if (api_key == 18) { // "ApiVersions" request
         int16_t req_api_version = static_cast<int16_t>(request_api_api_version_received[0]) << 8
                                 | static_cast<int16_t>(request_api_api_version_received[1]);
