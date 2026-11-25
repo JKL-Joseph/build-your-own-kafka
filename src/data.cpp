@@ -281,8 +281,8 @@ std::vector<uint8_t> build_fetch_response_body() {
     // 2 error_code
     append_big_endian<int16_t>(fetch_response_body, (int16_t)0);
     
-    // // 3 session_ID
-    // append_big_endian<int32_t>(fetch_response_body, (int32_t)0);
+    // 3 session_ID
+    append_big_endian<int32_t>(fetch_response_body, (int32_t)0);
 
     // 4 tag_buffer
     // append_big_endian<uint8_t>(fetch_response_body, (uint8_t)0);
