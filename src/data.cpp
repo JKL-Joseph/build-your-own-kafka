@@ -190,7 +190,7 @@ std::vector<uint8_t> build_partition_array(const std::string& topic_name, Metada
         // 9 offline replicas
         // TODO
         // 10 tag_bufffer
-        append_big_endian<uint8_t>(partition_array, (uint8_t)0);
+        append_big_endian<uint8_t>(partition_array_body, (uint8_t)0);
     }
     uint32_t partition_array_varlen = partition_array_body.size() + 1;
     std::vector<uint8_t> partition_array_varlen_bytes = uint32_to_unsigned_varint(partition_array_varlen);
