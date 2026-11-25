@@ -17,6 +17,8 @@ public:
     void fill(const std::vector<RecordBatchI>& record_batch_list);
     void fill_topic_id_map(const std::shared_ptr<TopicRecord>& value);
     void print();
+    std::vector<std::shared_ptr<Value>> get_topic_partitions(const std::string& topic_name);
+    std::array<uint8_t, 16> get_topic_uuid(const std::string& topic_name);
 private:
     struct TopicIdHash{
         size_t operator()(const std::array<uint8_t, 16>& topic_uuid) const;

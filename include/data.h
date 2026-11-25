@@ -12,6 +12,9 @@
 #include <cstdint>
 #include <iostream>
 #include <fstream>
+
+class MetadataManager;
+
 struct DescrTopicPartitionReq {
     std::vector<std::string> topic_names;
 };
@@ -94,7 +97,8 @@ std::vector<uint8_t> uint32_to_unsigned_varint(uint32_t value);
 std::vector<uint8_t> build_api_version_res_body(int16_t error_code);
 
 // Request: Describe Topic Partitions
-std::vector<uint8_t> build_describe_topic_partitions_body(const std::vector<std::string>& topic);
+std::vector<uint8_t> build_describe_topic_partitions_body(const std::vector<std::string>& topic, MetadataManager& metadata_manager);
+std::vector<uint8_t> build_partition_array(const std::string& topic_name, MetadataManager& metadata_manager);
 struct DescrTopicPartitionReq  parse_describe_topic_partitions_req(int client_fd); 
 
 template <typename T>

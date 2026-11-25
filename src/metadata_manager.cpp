@@ -1,4 +1,5 @@
 #include "../include/metadata_manager.h"
+#include <memory>
 size_t MetadataManager::TopicIdHash::operator()(const std::array<uint8_t, 16>& id) const{
     std::string_view id_view(reinterpret_cast<const char*>(id.data()), id.size());
     return std::hash<std::string_view>{}(id_view);
@@ -30,6 +31,16 @@ void MetadataManager::print() {
             std::cout << "partition_id: " << std::dynamic_pointer_cast<PartitionRecord>(value)->get_partition_id() << std::endl;
         }
     }
+}
+
+std::vector<std::shared_ptr<Value>> MetadataManager::get_topic_partitions(const std::string& topic_name) {
+    std::array<uint8_t, 16> topic_uuid = topic_name_to_uuid_[topic_name];
+    std::vector<std::shared_ptr<Value>> partition_value_vector = topic_uuid_to_partitions_[topic_uuid];
+    return partition_value_vector;
+} 
+
+std::array<uint8_t, 16> MetadataManager::get_topic_uuid(const std::string& topic_name) {
+    return topic_name_to_uuid_[topic_name];
 }
 void MetadataManager::fill(const std::vector<RecordBatchI>& record_batch_list) { 
     for (const auto& record_batch : record_batch_list) {

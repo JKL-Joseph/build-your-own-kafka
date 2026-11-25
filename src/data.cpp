@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 #include <cstdio>
-
+#include "../include/metadata_manager.h"
 
 void append_uint32(std::vector<uint8_t>& data, uint32_t value) {
     data.push_back((value >> 24) & 0xff);
@@ -97,7 +97,7 @@ std::vector<uint8_t> uint32_to_unsigned_varint(uint32_t value) {
     return bytes;
 }
 
-std::vector<uint8_t> build_describe_topic_partitions_body(const std::vector<std::string>& topic_names) {
+std::vector<uint8_t> build_describe_topic_partitions_body(const std::vector<std::string>& topic_names, MetadataManager& metadata_manager) {
     // DescribeTopicPartitions Body
     std::vector<uint8_t> deribe_topic_partitions_response_body;
     //     1 throttle_time_ms (INT32)
@@ -124,7 +124,7 @@ std::vector<uint8_t> build_describe_topic_partitions_body(const std::vector<std:
         topic.insert(topic.end(), str_buf.begin(), str_buf.end());
 
         // topic_id
-        std::array<uint8_t, 16> uuid{};
+        std::array<uint8_t, 16> uuid = metadata_manager.get_topic_uuid(topic_name);
         topic.insert(topic.end(), uuid.begin(), uuid.end());
 
         // is_internel
@@ -150,6 +150,17 @@ std::vector<uint8_t> build_describe_topic_partitions_body(const std::vector<std:
     return deribe_topic_partitions_response_body;
 }
 
+std::vector<uint8_t> build_partition_array(const std::string& topic_name, MetadataManager& metadata_manager) {
+    auto topic_partitions = metadata_manager.get_topic_partitions(topic_name);
+    for (std::shared_ptr<Value>& value : topic_partitions) {
+        auto partition_value = std::dynamic_pointer_cast<PartitionRecord>(value);
+        if (partition_value == nullptr) {
+            std::cout << "partition_value is null" << std::endl;
+            continue;
+        }
+
+    }
+}
 struct DescrTopicPartitionReq  parse_describe_topic_partitions_req(int client_fd) {
     // receive DescribeTopicPartitions request
     // | topics(compact_array) | tag_buffer |
