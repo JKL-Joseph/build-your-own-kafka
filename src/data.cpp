@@ -184,11 +184,11 @@ std::vector<uint8_t> build_partition_array(const std::string& topic_name, Metada
         // partition_array_body.insert(partition_array_body.end(), isr_nodes.begin(), isr_nodes.end());
         for (int32_t val : isr_nodes) {append_big_endian<int32_t>(partition_array_body, val);}
         // 7 eligible leader replicas
-        // TODO
+        append_big_endian<uint8_t>(partition_array_body, (uint8_t)1);
         // 8 last known elr
-        // TODO
+        append_big_endian<uint8_t>(partition_array_body, (uint8_t)1);
         // 9 offline replicas
-        // TODO
+        append_big_endian<uint8_t>(partition_array_body, (uint8_t)1);
         // 10 tag_bufffer
         append_big_endian<uint8_t>(partition_array_body, (uint8_t)0);
     }
