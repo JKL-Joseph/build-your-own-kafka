@@ -275,15 +275,17 @@ std::vector<uint8_t> build_fetch_response_body() {
     // | error_code | throttle_time_ms | response_field | 
     std::vector<uint8_t> fetch_response_body;
     
-    // 1 error_code
-    append_big_endian<int16_t>(fetch_response_body, (int16_t)0);
     // 2 throttle_time_ms
     append_big_endian<int32_t>(fetch_response_body, (int32_t)0);
+    
+    // 1 error_code
+    append_big_endian<int16_t>(fetch_response_body, (int16_t)0);
+    
     // 3 response_field
     append_big_endian<int32_t>(fetch_response_body, (int32_t)1);
 
     // 4 tag_buffer
-    append_big_endian<uint8_t>(fetch_response_body, (uint8_t)0);
+    // append_big_endian<uint8_t>(fetch_response_body, (uint8_t)0);
     return fetch_response_body;
 }
 RecordBatch::RecordBatch(const std::string& path) {
