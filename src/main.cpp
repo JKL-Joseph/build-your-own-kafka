@@ -83,6 +83,8 @@ int main(int argc, char* argv[]) {
     recv_all(client_fd, correlation_id_received.data(), correlation_id_received.size());
     recv_all(client_fd, client_id_len_reccvived.data(), client_id_len_reccvived.size());
     int16_t client_id_length = (static_cast<uint16_t>(client_id_len_reccvived[0]) << 8) | static_cast<uint16_t>(client_id_len_reccvived[1]);
+    int16_t request_version = (static_cast<uint16_t>(request_api_api_version_received[0]) << 8) | static_cast<uint16_t>(request_api_api_version_received[1]);
+    std::cout << "received api version: " << request_version << std::endl;
     if (client_id_length > 0) {
         client_id.resize(client_id_length);
         recv_all(client_fd, client_id.data(), client_id.size());
