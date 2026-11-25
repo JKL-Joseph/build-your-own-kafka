@@ -245,6 +245,7 @@ std::vector<uint8_t> build_api_version_res_body(int16_t error_code) {
     // 3.2 api keys: api_keys array length
     std::vector<uint8_t> api_keys;
     append_big_endian<uint8_t>(api_keys, (uint8_t)3); // api_keys array length
+
     append_big_endian<int16_t>(api_keys, (int16_t)(0x12)); // api_key = 18
     append_big_endian<int16_t>(api_keys, (int16_t)0);      // min_version
     append_big_endian<int16_t>(api_keys, (int16_t)4);      // max_version
@@ -254,6 +255,12 @@ std::vector<uint8_t> build_api_version_res_body(int16_t error_code) {
     append_big_endian<int16_t>(api_keys, (int16_t)0);      // min_version
     append_big_endian<int16_t>(api_keys, (int16_t)4);      // max_version
     append_big_endian<uint8_t>(api_keys, (uint8_t)0);      // tag_buffer
+
+    append_big_endian<int16_t>(api_keys, (int16_t)(75)); // api_key = 1
+    append_big_endian<int16_t>(api_keys, (int16_t)0);      // min_version
+    append_big_endian<int16_t>(api_keys, (int16_t)16);      // max_version
+    append_big_endian<uint8_t>(api_keys, (uint8_t)0);      // tag_buffer
+
     api_versions_response_body.insert(api_versions_response_body.end(),
                                       api_keys.begin(), api_keys.end());
     // 4 throttle_time_ms
