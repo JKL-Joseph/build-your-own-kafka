@@ -271,6 +271,17 @@ std::vector<uint8_t> build_api_version_res_body(int16_t error_code) {
     return api_versions_response_body;
 }
 
+std::vector<uint8_t> build_fetch_response_body() { 
+    // | error_code | throttle_time_ms | response_field | 
+    std::vector<uint8_t> fetch_response_body;
+    
+    // 1 error_code
+    append_big_endian<int16_t>(fetch_response_body, (int16_t)0);
+    // 2 throttle_time_ms
+    append_big_endian<int32_t>(fetch_response_body, (int32_t)0);
+
+    return fetch_response_body;
+}
 RecordBatch::RecordBatch(const std::string& path) {
     file_.open(path, std::ios::binary);
     if (!file_.is_open()) {

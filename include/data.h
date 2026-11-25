@@ -101,6 +101,8 @@ std::vector<uint8_t> build_describe_topic_partitions_body(const std::vector<std:
 std::vector<uint8_t> build_partition_array(const std::string& topic_name, MetadataManager& metadata_manager);
 struct DescrTopicPartitionReq  parse_describe_topic_partitions_req(int client_fd); 
 
+// Request: Fetch
+std::vector<uint8_t> build_fetch_response_body();
 template <typename T>
 T read_big_endian(const uint8_t* buff) {
     int cnts = sizeof(T);
