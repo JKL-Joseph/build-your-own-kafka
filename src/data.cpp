@@ -280,7 +280,7 @@ std::vector<uint8_t> build_fetch_response_body() {
     // 2 throttle_time_ms
     append_big_endian<int32_t>(fetch_response_body, (int32_t)0);
     // 3 response_field
-    append_big_endian<int32_t>(fetch_response_body, (int32_t)0);
+    append_big_endian<int32_t>(fetch_response_body, (int32_t)1);
     return fetch_response_body;
 }
 RecordBatch::RecordBatch(const std::string& path) {
