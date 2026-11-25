@@ -114,7 +114,7 @@ std::vector<uint8_t> build_describe_topic_partitions_body(const std::vector<std:
         std::cout << "topic name(req): " << topic_name << std::endl;
         std::vector<uint8_t> topic;
         // error_code
-        append_big_endian<int16_t>(topic, (int16_t)3); 
+        append_big_endian<int16_t>(topic, (int16_t)0); 
 
         // topic_name: compact string
         uint32_t str_len = topic_name.size() + 1;
@@ -151,6 +151,8 @@ std::vector<uint8_t> build_describe_topic_partitions_body(const std::vector<std:
 }
 
 std::vector<uint8_t> build_partition_array(const std::string& topic_name, MetadataManager& metadata_manager) {
+    std::vector<uint8_t> partition_array;
+    std::vector<uint8_t> partition_array_body;
     auto topic_partitions = metadata_manager.get_topic_partitions(topic_name);
     for (std::shared_ptr<Value>& value : topic_partitions) {
         auto partition_value = std::dynamic_pointer_cast<PartitionRecord>(value);
