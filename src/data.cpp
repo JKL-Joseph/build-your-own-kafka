@@ -284,10 +284,12 @@ std::vector<uint8_t> build_fetch_response_body() {
     // 3 session_ID
     append_big_endian<int32_t>(fetch_response_body, (int32_t)0);
 
-    // 4 tag_buffer
+    // 4 varint length
     std::vector<uint8_t> length = uint32_to_unsigned_varint((uint32_t)1);
     fetch_response_body.insert(fetch_response_body.end(), length.begin(), length.end());
-    // append_big_endian<uint8_t>(fetch_response_body, (uint8_t)0);
+    
+    // 5 tag_buffer
+    append_big_endian<uint8_t>(fetch_response_body, (uint8_t)0);
     return fetch_response_body;
 }
 RecordBatch::RecordBatch(const std::string& path) {
