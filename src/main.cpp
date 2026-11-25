@@ -144,7 +144,7 @@ int main(int argc, char* argv[]) {
     std::cout << "message size: "<< message_size << std::endl;
     append_big_endian<int32_t>(response, message_size);
     response.insert(response.end(), correlation_id_received.begin(), correlation_id_received.end());
-    if (api_key == 75) response.push_back((uint8_t)(0x00));
+    if (api_key == 75 || api_key == 1) response.push_back((uint8_t)(0x00));
     response.insert(response.end(), response_body.begin(), response_body.end());
 
 
