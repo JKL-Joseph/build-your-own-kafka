@@ -286,6 +286,7 @@ std::vector<uint8_t> build_fetch_response_body() {
 
     // 4 tag_buffer
     std::vector<uint8_t> length = uint32_to_unsigned_varint((uint32_t)1);
+    fetch_response_body.insert(fetch_response_body.end(), length.begin(), length.end());
     // append_big_endian<uint8_t>(fetch_response_body, (uint8_t)0);
     return fetch_response_body;
 }
