@@ -131,7 +131,7 @@ std::vector<uint8_t> build_describe_topic_partitions_body(const std::vector<std:
         append_big_endian<uint8_t>(topic, (uint8_t)0);
 
         // partitions
-        append_big_endian<uint8_t>(topic, (uint8_t)1);
+        append_big_endian<uint8_t>(topic, (uint8_t)2);
 
         // topic_authorized_operations
         append_big_endian<uint32_t>(topic, (uint32_t)0);
