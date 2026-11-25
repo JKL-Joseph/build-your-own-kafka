@@ -131,7 +131,9 @@ std::vector<uint8_t> build_describe_topic_partitions_body(const std::vector<std:
         append_big_endian<uint8_t>(topic, (uint8_t)0);
 
         // partitions
-        append_big_endian<uint8_t>(topic, (uint8_t)1);
+        // append_big_endian<uint8_t>(topic, (uint8_t)1);
+        std::vector<uint8_t> partition_array = build_partition_array(topic_name, metadata_manager);
+        topic.insert(topic.end(), partition_array.begin(), partition_array.end());
 
         // topic_authorized_operations
         append_big_endian<uint32_t>(topic, (uint32_t)0);
@@ -160,8 +162,41 @@ std::vector<uint8_t> build_partition_array(const std::string& topic_name, Metada
             std::cout << "partition_value is null" << std::endl;
             continue;
         }
-
+        // 1 error code
+        append_big_endian<int16_t>(partition_array_body, (int16_t)0); 
+        // 2 partition index
+        append_big_endian<int32_t>(partition_array_body, partition_value->get_partition_id());
+        // 3 leader ID
+        append_big_endian<int32_t>(partition_array_body, partition_value->get_leader_id());
+        // 4 leader epoch
+        append_big_endian<int32_t>(partition_array_body, partition_value->get_leader_epoch());
+        
+        // 5 replica nodes
+        std::vector<uint8_t> unsigned_varint_replica_nodes = uint32_to_unsigned_varint(partition_value->get_replica_array_length() + 1);
+        std::vector<int32_t> replica_nodes = partition_value->get_replica_array();
+        partition_array_body.insert(partition_array.end(), unsigned_varint_replica_nodes.begin(), unsigned_varint_replica_nodes.end());
+        partition_array_body.insert(partition_array.end(), replica_nodes.begin(), replica_nodes.end());
+        
+        // 6 isr nodes
+        std::vector<uint8_t> unsigned_varint_isr_nodes = uint32_to_unsigned_varint(partition_value->get_isr_array_length() + 1);
+        std::vector<int32_t> isr_nodes = partition_value->get_isr_array();
+        partition_array_body.insert(partition_array.end(), unsigned_varint_isr_nodes.begin(), unsigned_varint_isr_nodes.end());
+        partition_array_body.insert(partition_array.end(), isr_nodes.begin(), isr_nodes.end());
+        
+        // 7 eligible leader replicas
+        // TODO
+        // 8 last known elr
+        // TODO
+        // 9 offline replicas
+        // TODO
+        // 10 tag_bufffer
+        append_big_endian<uint8_t>(partition_array, (uint8_t)0);
     }
+    uint32_t partition_array_varlen = partition_array_body.size() + 1;
+    std::vector<uint8_t> partition_array_varlen_bytes = uint32_to_unsigned_varint(partition_array_varlen);
+    partition_array.insert(partition_array.end(), partition_array_varlen_bytes.begin(), partition_array_varlen_bytes.end());
+    partition_array.insert(partition_array.end(), partition_array_body.begin(), partition_array_body.end());
+    return partition_array;
 }
 struct DescrTopicPartitionReq  parse_describe_topic_partitions_req(int client_fd) {
     // receive DescribeTopicPartitions request

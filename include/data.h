@@ -202,10 +202,19 @@ public:
 
     std::array<uint8_t, 16> get_topic_uuid() {return topic_uuid_;};
     int32_t get_partition_id() {return partition_id_;};
+    int32_t get_leader_id() {return leader_;};
+    int32_t get_leader_epoch() {return leader_epoch_;};
+    
+    uint32_t get_replica_array_length() {return replica_array_length_;};
+    std::vector<int32_t> get_replica_array() {return replica_array_;};
+
+    uint32_t get_isr_array_length() {return length_of_in_sync_replica_array_;};
+    std::vector<int32_t> get_isr_array() {return in_sync_replica_array_;};
 private: // type = 0x03
     int8_t version_;
     int32_t partition_id_;
     std::array<uint8_t, 16> topic_uuid_;
+    
     uint32_t replica_array_length_; // the number of replicas in the replica array.
     std::vector<int32_t> replica_array_;
 
