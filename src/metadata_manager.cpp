@@ -19,6 +19,17 @@ void MetadataManager::print() {
         std::cout << " -----";
         std::cout << std::endl;
     }
+    for (auto& [topic_uuid_vector, partition_value_vector] : topic_uuid_to_partitions_) {
+        std::cout << "*****" << std::endl;
+        std::cout << "topic_uuid: ";
+        for (auto& byte : topic_uuid_vector) {
+            std::cout << std::hex << static_cast<int>(byte);
+        }
+        std::cout << std::endl;
+        for (auto& value : partition_value_vector) {
+            std::cout << "partition_id: " << std::dynamic_pointer_cast<PartitionRecord>(value)->get_partition_id() << std::endl;
+        }
+    }
 }
 void MetadataManager::fill(const std::vector<RecordBatchI>& record_batch_list) { 
     for (const auto& record_batch : record_batch_list) {

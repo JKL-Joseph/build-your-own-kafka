@@ -197,6 +197,7 @@ public:
     void print_value() override;
 
     std::array<uint8_t, 16> get_topic_uuid() {return topic_uuid_;};
+    int32_t get_partition_id() {return partition_id_;};
 private: // type = 0x03
     int8_t version_;
     int32_t partition_id_;
