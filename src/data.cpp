@@ -174,15 +174,15 @@ std::vector<uint8_t> build_partition_array(const std::string& topic_name, Metada
         // 5 replica nodes
         std::vector<uint8_t> unsigned_varint_replica_nodes = uint32_to_unsigned_varint(partition_value->get_replica_array_length() + 1);
         std::vector<int32_t> replica_nodes = partition_value->get_replica_array();
-        partition_array_body.insert(partition_array.end(), unsigned_varint_replica_nodes.begin(), unsigned_varint_replica_nodes.end());
-        partition_array_body.insert(partition_array.end(), replica_nodes.begin(), replica_nodes.end());
-        
+        partition_array_body.insert(partition_array_body.end(), unsigned_varint_replica_nodes.begin(), unsigned_varint_replica_nodes.end());
+        // partition_array_body.insert(partition_array_body.end(), replica_nodes.begin(), replica_nodes.end());
+        for (int32_t val : replica_nodes) {append_big_endian<int32_t>(partition_array_body, val);}
         // 6 isr nodes
         std::vector<uint8_t> unsigned_varint_isr_nodes = uint32_to_unsigned_varint(partition_value->get_isr_array_length() + 1);
         std::vector<int32_t> isr_nodes = partition_value->get_isr_array();
-        partition_array_body.insert(partition_array.end(), unsigned_varint_isr_nodes.begin(), unsigned_varint_isr_nodes.end());
-        partition_array_body.insert(partition_array.end(), isr_nodes.begin(), isr_nodes.end());
-        
+        partition_array_body.insert(partition_array_body.end(), unsigned_varint_isr_nodes.begin(), unsigned_varint_isr_nodes.end());
+        // partition_array_body.insert(partition_array_body.end(), isr_nodes.begin(), isr_nodes.end());
+        for (int32_t val : isr_nodes) {append_big_endian<int32_t>(partition_array_body, val);}
         // 7 eligible leader replicas
         // TODO
         // 8 last known elr
