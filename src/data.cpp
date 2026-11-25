@@ -192,7 +192,7 @@ std::vector<uint8_t> build_partition_array(const std::string& topic_name, Metada
         // 10 tag_bufffer
         append_big_endian<uint8_t>(partition_array_body, (uint8_t)0);
     }
-    uint32_t partition_array_varlen = partition_array_body.size() + 1;
+    uint32_t partition_array_varlen = topic_partitions.size() + 1;
     std::vector<uint8_t> partition_array_varlen_bytes = uint32_to_unsigned_varint(partition_array_varlen);
     partition_array.insert(partition_array.end(), partition_array_varlen_bytes.begin(), partition_array_varlen_bytes.end());
     partition_array.insert(partition_array.end(), partition_array_body.begin(), partition_array_body.end());
