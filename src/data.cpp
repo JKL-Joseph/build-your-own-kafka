@@ -114,7 +114,13 @@ std::vector<uint8_t> build_describe_topic_partitions_body(const std::vector<std:
         std::cout << "topic name(req): " << topic_name << std::endl;
         std::vector<uint8_t> topic;
         // error_code
-        append_big_endian<int16_t>(topic, (int16_t)0); 
+        int16_t error_code = 0;
+        if (metadata_manager.is_topic_exist(topic_name)) {
+            error_code = 0;
+        } else {
+            error_code = 3;
+        }
+        append_big_endian<int16_t>(topic, error_code); 
 
         // topic_name: compact string
         uint32_t str_len = topic_name.size() + 1;

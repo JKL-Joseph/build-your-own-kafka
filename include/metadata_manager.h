@@ -19,7 +19,8 @@ public:
     void print();
     std::vector<std::shared_ptr<Value>> get_topic_partitions(const std::string& topic_name);
     std::array<uint8_t, 16> get_topic_uuid(const std::string& topic_name);
-private:
+    bool is_topic_exist(const std::string& topic_name);
+    private:
     struct TopicIdHash{
         size_t operator()(const std::array<uint8_t, 16>& topic_uuid) const;
     };    

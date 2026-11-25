@@ -33,6 +33,10 @@ void MetadataManager::print() {
     }
 }
 
+bool MetadataManager::is_topic_exist(const std::string& topic_name) {
+    // std::lock_guard<std::mutex> lock(mutex_);
+    return topic_name_to_uuid_.find(topic_name) != topic_name_to_uuid_.end();
+}
 std::vector<std::shared_ptr<Value>> MetadataManager::get_topic_partitions(const std::string& topic_name) {
     std::array<uint8_t, 16> topic_uuid = topic_name_to_uuid_[topic_name];
     std::vector<std::shared_ptr<Value>> partition_value_vector = topic_uuid_to_partitions_[topic_uuid];
