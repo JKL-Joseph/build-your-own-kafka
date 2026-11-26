@@ -298,6 +298,7 @@ public:
 
     void parse(int client_fd);
     void print();
+    void print_partitions_();
 private:
     struct partition {
         int32_t partition;
