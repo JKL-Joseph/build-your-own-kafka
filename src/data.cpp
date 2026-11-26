@@ -75,12 +75,18 @@ uint32_t read_unsigned_varint(int client_fd) {
 }
 
 std::string read_compact_string(int client_fd) {
-    std::vector<uint8_t> topic_name_buff;
-    uint32_t topic_name_len = read_unsigned_varint(client_fd) - 1;
-    std::cout << "topic_name_len: " << topic_name_len << std::endl;
-    topic_name_buff.resize(topic_name_len);
-    recv_all(client_fd, topic_name_buff.data(), topic_name_len);
-    return std::string(topic_name_buff.begin(), topic_name_buff.end());
+    uint32_t len = read_unsigned_varint(client_fd) - 1;
+    std::string str(len, '\0');
+    std::array<uint8_t, 1> buffer;
+    str.resize(len);
+    for (uint32_t i = 0; i < len; i++) {
+        recv_all(client_fd, buffer.data(), buffer.size());
+        str[i] = buffer[0];
+    }
+    if (!str.empty() && str.back() == '\0') {
+        str.pop_back();
+    }
+    return str;
 }
 
 std::vector<uint8_t> uint32_to_unsigned_varint(uint32_t value) {
@@ -943,6 +949,11 @@ void FetchRequest::parse(int client_fd) {
         recv_all(client_fd, buffer_1B.data(), buffer_1B.size());
         forgotten_topics_.push_back(forgotten_topic);
     }
+
+    // 9 rack_id (compact string)
+    rack_id_ = read_compact_string(client_fd);
+
+    //
     
 }
 
@@ -955,6 +966,8 @@ void FetchRequest::print() {
     std::cout << "session_epoch: " << session_epoch_ << std::endl;
     this->print_topics_();
     this->print_forgotten_topics_();
+    std::cout << "rack_id: " << rack_id_ << std::endl;
+
 }
 
 void FetchRequest::print_topics_() {
