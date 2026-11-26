@@ -1056,7 +1056,12 @@ std::vector<uint8_t> FetchRequest::build_fetch_response_body(const MetadataManag
             append_big_endian<int64_t>(partition_response_body, 0);
 
             // 4.2.2.2.6 aborted_transactions
+            // | length | producer_id  first_offset |
             std::vector<uint8_t> aborted_transactions_count = uint32_to_unsigned_varint((uint32_t)1);
+            
+            // 4.2.2.2.7 prefered_read_replicia
+            append_big_endian<int32_t>(partition_response_body, 0);            
+
             partitions_response.insert(partitions_response.end(), partition_response_body.begin(), partition_response_body.end());
         }
         fetch_response_body.insert(fetch_response_body.end(), topic_uuid.begin(), topic_uuid.end());
