@@ -862,7 +862,7 @@ void RecordBatchI::print_record_batch() {
 void FetchRequest::parse(int client_fd) {
     std::array<uint8_t, 4> buffer_4B;
     std::array<uint8_t, 1> buffer_1B;
-
+    std::array<uint8_t, 16> buffer_16B;
     // 1 max_wait_ms_
     recv_all(client_fd, buffer_4B.data(), buffer_4B.size());
     max_wait_ms_ = read_big_endian<int32_t>(buffer_4B.data());
@@ -878,7 +878,17 @@ void FetchRequest::parse(int client_fd) {
     // 5 session_id_
     recv_all(client_fd, buffer_4B.data(), buffer_4B.size());
     session_id_ = read_big_endian<int32_t>(buffer_4B.data());
-
+    // 6 session_epoch
+    recv_all(client_fd, buffer_4B.data(), buffer_4B.size());
+    session_epoch_ = read_big_endian<int32_t>(buffer_4B.data());
+    
+    // 7 topics: topic_id [partitions]
+    // 7.1 topic_id
+    recv_all(client_fd, buffer_16B.data(), buffer_16B.size());
+    topic_topic_id_ = buffer_16B;
+    // 7.2 partitions
+    uint32_t partition_num = read_unsigned_varint(client_fd);
+    std::cout << "partition_num: " << partition_num << std::endl;
 }
 
 void FetchRequest::print() {
@@ -887,4 +897,9 @@ void FetchRequest::print() {
     std::cout << "max_bytes: " << max_bytes_ << std::endl;
     std::cout << "isolation_level: " << (int)isolation_level_ << std::endl;
     std::cout << "session_id: " << session_id_ << std::endl;
+    std::cout << "session_epoch: " << session_epoch_ << std::endl;
+    std::cout << "topic_topic_id: " << std::endl;
+    for (auto &topic_topic_id : topic_topic_id_) {
+        std::cout << std::hex << topic_topic_id << std::endl;
+    }
 }
