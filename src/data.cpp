@@ -860,11 +860,31 @@ void RecordBatchI::print_record_batch() {
 // <<<<<<<<<< RecordBatchI  <<<<<<<<<<
 
 void FetchRequest::parse(int client_fd) {
-    std::array<uint8_t, 4> max_wait_ms;
-    recv_all(client_fd, max_wait_ms.data(), max_wait_ms.size());
-    max_wait_ms_ = read_big_endian<int32_t>(max_wait_ms.data());
+    std::array<uint8_t, 4> buffer_4B;
+    std::array<uint8_t, 1> buffer_1B;
+
+    // 1 max_wait_ms_
+    recv_all(client_fd, buffer_4B.data(), buffer_4B.size());
+    max_wait_ms_ = read_big_endian<int32_t>(buffer_4B.data());
+    // 2 min_bytes_
+    recv_all(client_fd, buffer_4B.data(), buffer_4B.size());
+    min_bytes_ = read_big_endian<int32_t>(buffer_4B.data());
+    // 3 max_bytes_
+    recv_all(client_fd, buffer_4B.data(), buffer_4B.size());
+    max_bytes_ = read_big_endian<int32_t>(buffer_4B.data());
+    // 4 isolation_level_
+    recv_all(client_fd, buffer_1B.data(), buffer_1B.size());
+    isolation_level_ = read_big_endian<int8_t>(buffer_1B.data()); 
+    // 5 session_id_
+    recv_all(client_fd, buffer_4B.data(), buffer_4B.size());
+    session_id_ = read_big_endian<int32_t>(buffer_4B.data());
+
 }
 
 void FetchRequest::print() {
     std::cout << "max_wait_ms: " << max_wait_ms_ << std::endl;
+    std::cout << "min_bytes: " << min_bytes_ << std::endl;
+    std::cout << "max_bytes: " << max_bytes_ << std::endl;
+    std::cout << "isolation_level: " << (int)isolation_level_ << std::endl;
+    std::cout << "session_id: " << session_id_ << std::endl;
 }
