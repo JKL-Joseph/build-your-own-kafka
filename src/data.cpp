@@ -1065,6 +1065,10 @@ std::vector<uint8_t> FetchRequest::build_fetch_response_body(const MetadataManag
             // 4.2.2.2.8 records (compact_string)
             std::vector<uint8_t> records_length = uint32_to_unsigned_varint((uint32_t)1);
             partition_response_body.insert(partition_response_body.end(), records_length.begin(), records_length.end());
+
+            // 4.2.2.2.9 tag_field
+            append_big_endian<uint8_t>(partition_response_body, 0);
+
             partitions_response.insert(partitions_response.end(), partition_response_body.begin(), partition_response_body.end());
         }
         fetch_response_body.insert(fetch_response_body.end(), topic_uuid.begin(), topic_uuid.end());
