@@ -1017,7 +1017,7 @@ std::vector<uint8_t> FetchRequest::build_fetch_response_body(const MetadataManag
     // 4 responses for each topic
     // responses: topic_id [partitions]
     // 4.1 response length
-    std::vector<uint8_t> length = uint32_to_unsigned_varint((uint32_t)topics_.size());
+    std::vector<uint8_t> length = uint32_to_unsigned_varint((uint32_t)(topics_.size() + 1));
     fetch_response_body.insert(fetch_response_body.end(), length.begin(), length.end());
     // 4.2 response body
     for (auto topic : topics_) { 
@@ -1028,7 +1028,7 @@ std::vector<uint8_t> FetchRequest::build_fetch_response_body(const MetadataManag
         auto partitions = topic->partitions;
         std::vector<uint8_t> partitions_response;
         // 4.2.2.1 partition length
-        std::vector<uint8_t> partition_length = uint32_to_unsigned_varint(uint32_t(partitions.size()));
+        std::vector<uint8_t> partition_length = uint32_to_unsigned_varint(uint32_t(partitions.size()+1));
         partitions_response.insert(partitions_response.end(), partition_length.begin(), partition_length.end());
         // 4.2.2.2 partition body
         for (auto partition : partitions) { 
