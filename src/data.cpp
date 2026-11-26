@@ -942,14 +942,15 @@ void FetchRequest::print_topics_() {
         std::cout << "topic_num: " << i << std::endl;
         std::cout << "topic_uuid: ";
         for (size_t j = 0; j < topics_[i]->topic_topic_id_.size(); j++) {
-            std::cout << std::hex << static_cast<int>(topics_[i]->topic_topic_id_[j]);
+            printf("%02x", topics_[i]->topic_topic_id_[j]);
+            // std::cout << std::hex << static_cast<int>(topics_[i]->topic_topic_id_[j]);
         }
         std::cout << std::endl;
         auto partitions = topics_[i]->partitions;
         for (size_t j = 0; j < partitions.size(); j++) {
             std::cout << "----" << std::endl;
             std::cout << "partition_num: " << j << "/" <<  partitions.size() - 1 << std::endl;
-            std::cout << "partition_id" << partitions[j].partition << std::endl;
+            std::cout << "partition_id: " << partitions[j].partition << std::endl;
             std::cout << "current_leader_epoch: " << partitions[j].current_leader_epoch << std::endl;
             std::cout << "fetch_offset: " << partitions[j].fetch_offset << std::endl;
             std::cout << "last_fetched_epoch: " << partitions[j].last_fetched_epoch << std::endl;
