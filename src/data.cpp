@@ -900,6 +900,6 @@ void FetchRequest::print() {
     std::cout << "session_epoch: " << session_epoch_ << std::endl;
     std::cout << "topic_topic_id: " << std::endl;
     for (auto &topic_topic_id : topic_topic_id_) {
-        std::cout << std::hex << topic_topic_id << std::endl;
+        std::cout << std::hex << topic_topic_id;;
     }
 }
