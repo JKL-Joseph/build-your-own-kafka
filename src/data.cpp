@@ -1028,7 +1028,7 @@ std::vector<uint8_t> FetchRequest::build_fetch_response_body(const MetadataManag
         auto partitions = topic->partitions;
         std::vector<uint8_t> partitions_response;
         // 4.2.2.1 partition length
-        std::vector<uint8_t> partition_length = uint32_to_unsigned_varint(uint32_t(partitions.size()+1));
+        std::vector<uint8_t> partition_length = uint32_to_unsigned_varint(uint32_t(partitions.size() + 1));
         partitions_response.insert(partitions_response.end(), partition_length.begin(), partition_length.end());
         // 4.2.2.2 partition body
         for (auto partition : partitions) { 
@@ -1050,7 +1050,12 @@ std::vector<uint8_t> FetchRequest::build_fetch_response_body(const MetadataManag
             append_big_endian<int64_t>(partition_response_body, 0);
 
             // 4.2.2.2.4 last_stable_offset
+
+            partitions_response.insert(partitions_response.end(), partition_response_body.begin(), partition_response_body.end());
         }
+        fetch_response_body.insert(fetch_response_body.end(), topic_uuid.begin(), topic_uuid.end());
+        fetch_response_body.insert(fetch_response_body.end(), partitions_response.begin(), partitions_response.end());
+
     }
     // 5 tag_buffer
     append_big_endian<uint8_t>(fetch_response_body, (uint8_t)0);
