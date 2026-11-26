@@ -132,6 +132,9 @@ int main(int argc, char* argv[]) {
         }
         response_body = build_api_version_res_body(error_code);
     } else if (api_key == 1) {
+        FetchRequest fetch_request;
+        fetch_request.parse(client_fd);
+        fetch_request.print();
         response_body = build_fetch_response_body();
     }
 

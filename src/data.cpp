@@ -858,3 +858,13 @@ void RecordBatchI::print_record_batch() {
     // std::cout << "<<<<<<<<<<<< RecordBatchI <<<<<<<<<<<<" << std::endl;
 }
 // <<<<<<<<<< RecordBatchI  <<<<<<<<<<
+
+void FetchRequest::parse(int client_fd) {
+    std::array<uint8_t, 4> max_wait_ms;
+    recv_all(client_fd, max_wait_ms.data(), max_wait_ms.size());
+    max_wait_ms_ = read_big_endian<int32_t>(max_wait_ms.data());
+}
+
+void FetchRequest::print() {
+    std::cout << "max_wait_ms: " << max_wait_ms_ << std::endl;
+}

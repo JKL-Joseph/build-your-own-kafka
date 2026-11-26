@@ -262,11 +262,11 @@ public:
     RecordBatchI() = default;
     ~RecordBatchI() = default;
 
-    // 禁止拷贝
+    // copy
     RecordBatchI(const RecordBatchI&) = default;
     RecordBatchI& operator=(const RecordBatchI&) = default;
 
-    // 允许移动
+    // move
     RecordBatchI(RecordBatchI&&) noexcept = default;
     RecordBatchI& operator=(RecordBatchI&&) noexcept = default;
     
@@ -288,6 +288,53 @@ private:
     int32_t base_sequence_;
     int32_t records_length_; // number of records in this batch
     std::vector<std::shared_ptr<Record>> records_;
+};
+
+
+class FetchRequest {
+public:
+    FetchRequest() = default;
+    ~FetchRequest() = default;
+
+    void parse(int client_fd);
+    void print();
+private:
+    struct partition {
+        int32_t partition;
+        int32_t current_leader_epoch;
+        int64_t fetch_offset;
+        int32_t last_fetched_epoch;
+        int64_t log_start_offset;
+        int32_t parition_max_bytes;
+    };
+
+    struct replica_state {
+        int32_t replica_id;
+        int64_t replica_epoch;
+    };
+private:
+    int32_t max_wait_ms_;
+    int32_t min_bytes_;
+    int32_t max_bytes_;
+    int8_t isolation_level_;
+    int32_t session_id_;
+    int32_t session_epoch_;
+
+    // topics: topic_id [partitions]
+    std::array<uint8_t, 16> topic_topic_id_; // uuid
+    std::vector<std::shared_ptr<partition>> partitions_;
+
+    // forgotten_topics_data: topic_id [partitions]
+    std::array<uint8_t, 16> forgotten_topic_topic_id_;
+    std::vector<int32_t> forgotten_topic_partitions_;
+    
+    std::string rack_id_; // compact_string
+    
+    // cluster_id<tag: 0>
+    std::string cluster_id_; // compact_nullable_string
+
+    // replica_state<tag: 1>: replica_id replica_epoch
+    replica_state replicas_state_;
 };
 
 #endif
