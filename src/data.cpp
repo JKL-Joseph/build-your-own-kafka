@@ -1068,14 +1068,17 @@ std::vector<uint8_t> FetchRequest::build_fetch_response_body(const MetadataManag
 
             // 4.2.2.2.9 diverging_epoch<tag: 0>
             append_big_endian<uint8_t>(partition_response_body, 0);
-            std::vector<uint8_t> diverging_epoch_count = uint32_to_unsigned_varint((uint32_t)1);
-            partition_response_body.insert(partition_response_body.end(), diverging_epoch_count.begin(), diverging_epoch_count.end());
+            // std::vector<uint8_t> diverging_epoch_count = uint32_to_unsigned_varint((uint32_t)1);
+            // partition_response_body.insert(partition_response_body.end(), diverging_epoch_count.begin(), diverging_epoch_count.end());
 
+
+            
             partitions_response.insert(partitions_response.end(), partition_response_body.begin(), partition_response_body.end());
         }
         fetch_response_body.insert(fetch_response_body.end(), topic_uuid.begin(), topic_uuid.end());
         fetch_response_body.insert(fetch_response_body.end(), partitions_response.begin(), partitions_response.end());
-
+        // Topic Response TAG_BUFFER
+        append_big_endian<uint8_t>(fetch_response_body, 0);
     }
     // 5 tag_buffer
     append_big_endian<uint8_t>(fetch_response_body, (uint8_t)0);
