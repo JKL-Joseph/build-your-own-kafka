@@ -987,6 +987,7 @@ void FetchRequest::print_topics_() {
 
 void FetchRequest::print_forgotten_topics_() {
     std::cout << ">>>>>>>>>>>" << std::endl;
+    std::cout << "forgotten_topics_nums: "<< forgotten_topics_.size() << std::endl;
     std::cout << "--------" << std::endl;
     for (size_t i = 0; i < forgotten_topics_.size(); i++) {
         std::cout << "forgotten_topics_num: " << i << "/" << forgotten_topics_.size()-1 << std::endl;
