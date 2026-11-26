@@ -277,27 +277,7 @@ std::vector<uint8_t> build_api_version_res_body(int16_t error_code) {
     return api_versions_response_body;
 }
 
-std::vector<uint8_t> build_fetch_response_body() { 
-    // | error_code | throttle_time_ms | response_field | 
-    std::vector<uint8_t> fetch_response_body;
-    
-    // 1 throttle_time_ms
-    append_big_endian<int32_t>(fetch_response_body, (int32_t)0);
-    
-    // 2 error_code
-    append_big_endian<int16_t>(fetch_response_body, (int16_t)0);
-    
-    // 3 session_ID
-    append_big_endian<int32_t>(fetch_response_body, (int32_t)0);
 
-    // 4 varint length
-    std::vector<uint8_t> length = uint32_to_unsigned_varint((uint32_t)1);
-    fetch_response_body.insert(fetch_response_body.end(), length.begin(), length.end());
-    
-    // 5 tag_buffer
-    append_big_endian<uint8_t>(fetch_response_body, (uint8_t)0);
-    return fetch_response_body;
-}
 RecordBatch::RecordBatch(const std::string& path) {
     file_.open(path, std::ios::binary);
     if (!file_.is_open()) {
@@ -1019,4 +999,60 @@ void FetchRequest::print_forgotten_topics_() {
     }
     std::cout << "--------" << std::endl;
     std::cout << "<<<<<<<<<<" << std::endl;
+}
+
+std::vector<uint8_t> FetchRequest::build_fetch_response_body(const MetadataManager& metadata_manager) { 
+    // | throttle_time_ms | error_code | response_field | 
+    std::vector<uint8_t> fetch_response_body;
+    
+    // 1 throttle_time_ms
+    append_big_endian<int32_t>(fetch_response_body, (int32_t)0);
+    
+    // 2 error_code
+    append_big_endian<int16_t>(fetch_response_body, (int16_t)0);
+    
+    // 3 session_ID
+    append_big_endian<int32_t>(fetch_response_body, session_id_);
+
+    // 4 responses for each topic
+    // responses: topic_id [partitions]
+    // 4.1 response length
+    std::vector<uint8_t> length = uint32_to_unsigned_varint((uint32_t)topics_.size());
+    fetch_response_body.insert(fetch_response_body.end(), length.begin(), length.end());
+    // 4.2 response body
+    for (auto topic : topics_) { 
+        // 4.2.1 topic_id
+        std::array<uint8_t, 16> topic_uuid = topic->topic_topic_id_;
+        
+        // 4.2.2 partitions
+        auto partitions = topic->partitions;
+        std::vector<uint8_t> partitions_response;
+        // 4.2.2.1 partition length
+        std::vector<uint8_t> partition_length = uint32_to_unsigned_varint(uint32_t(partitions.size()));
+        partitions_response.insert(partitions_response.end(), partition_length.begin(), partition_length.end());
+        // 4.2.2.2 partition body
+        for (auto partition : partitions) { 
+            std::vector<uint8_t> partition_response_body;
+            // 4.2.2.2.1 partition id
+            int32_t partition_id = partition.partition;
+            append_big_endian<int32_t>(partition_response_body, partition_id);
+
+            // 4.2.2.2.2 error_code
+            int16_t error_code = 0;
+            if (metadata_manager.is_topic_exist(topic_uuid)) {
+                error_code = 0;
+            } else {
+                error_code = 100;
+            }
+            append_big_endian<int16_t>(partition_response_body, error_code);
+            
+            // 4.2.2.2.3 high watermark
+            append_big_endian<int64_t>(partition_response_body, 0);
+
+            // 4.2.2.2.4 last_stable_offset
+        }
+    }
+    // 5 tag_buffer
+    append_big_endian<uint8_t>(fetch_response_body, (uint8_t)0);
+    return fetch_response_body;
 }

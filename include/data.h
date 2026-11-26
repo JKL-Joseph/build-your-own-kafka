@@ -14,7 +14,7 @@
 #include <fstream>
 
 class MetadataManager;
-
+class FetchRequest;
 struct DescrTopicPartitionReq {
     std::vector<std::string> topic_names;
 };
@@ -102,7 +102,8 @@ std::vector<uint8_t> build_partition_array(const std::string& topic_name, Metada
 struct DescrTopicPartitionReq  parse_describe_topic_partitions_req(int client_fd); 
 
 // Request: Fetch
-std::vector<uint8_t> build_fetch_response_body();
+
+
 template <typename T>
 T read_big_endian(const uint8_t* buff) {
     int cnts = sizeof(T);
@@ -324,6 +325,8 @@ struct partition {
         std::array<uint8_t, 16> forgotten_topic_topic_id_;
         std::vector<int32_t> forgotten_topic_partitions_;
     };
+public:
+    std::vector<uint8_t> build_fetch_response_body(const MetadataManager&);
 private:
     int32_t max_wait_ms_;
     int32_t min_bytes_;

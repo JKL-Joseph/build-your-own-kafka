@@ -1,4 +1,5 @@
 #include "../include/metadata_manager.h"
+#include <cstdint>
 #include <memory>
 size_t MetadataManager::TopicIdHash::operator()(const std::array<uint8_t, 16>& id) const{
     std::string_view id_view(reinterpret_cast<const char*>(id.data()), id.size());
@@ -33,9 +34,14 @@ void MetadataManager::print() {
     }
 }
 
-bool MetadataManager::is_topic_exist(const std::string& topic_name) {
+bool MetadataManager::is_topic_exist(const std::string& topic_name) const{
     // std::lock_guard<std::mutex> lock(mutex_);
     return topic_name_to_uuid_.find(topic_name) != topic_name_to_uuid_.end();
+}
+
+bool MetadataManager::is_topic_exist(const std::array<uint8_t, 16>& topic_uuid) const {
+    // std::lock_guard<std::mutex> lock(mutex_);
+    return topic_uuid_to_partitions_.find(topic_uuid) != topic_uuid_to_partitions_.end();
 }
 std::vector<std::shared_ptr<Value>> MetadataManager::get_topic_partitions(const std::string& topic_name) {
     std::array<uint8_t, 16> topic_uuid = topic_name_to_uuid_[topic_name];

@@ -135,7 +135,7 @@ int main(int argc, char* argv[]) {
         FetchRequest fetch_request;
         fetch_request.parse(client_fd);
         fetch_request.print();
-        response_body = build_fetch_response_body();
+        response_body = fetch_request.build_fetch_response_body(metadata_manager);
     }
 
     // build the response
