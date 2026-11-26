@@ -299,6 +299,7 @@ public:
     void parse(int client_fd);
     void print();
     void print_topics_();
+    void print_forgotten_topics_();
 private:
 struct partition {
         int32_t partition;
@@ -318,6 +319,11 @@ struct partition {
         std::array<uint8_t, 16> topic_topic_id_; // uuid
         std::vector<partition> partitions;
     };
+
+    struct ForgottenTopics {
+        std::array<uint8_t, 16> forgotten_topic_topic_id_;
+        std::vector<int32_t> forgotten_topic_partitions_;
+    };
 private:
     int32_t max_wait_ms_;
     int32_t min_bytes_;
@@ -330,8 +336,7 @@ private:
     std::vector<std::shared_ptr<topics>> topics_;
 
     // forgotten_topics_data: topic_id [partitions]
-    std::array<uint8_t, 16> forgotten_topic_topic_id_;
-    std::vector<int32_t> forgotten_topic_partitions_;
+    std::vector<std::shared_ptr<ForgottenTopics>> forgotten_topics_;
     
     std::string rack_id_; // compact_string
     

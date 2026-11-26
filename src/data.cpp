@@ -918,7 +918,30 @@ void FetchRequest::parse(int client_fd) {
             recv_all(client_fd, buffer_1B.data(), buffer_1B.size());
             topic->partitions.push_back(partition_element);
         }
+        // tag_field
+        recv_all(client_fd, buffer_1B.data(), buffer_1B.size());
         topics_.push_back(topic);
+    }
+
+    // 8 forgotten_topics_data
+    uint32_t forgotten_topics_data_size = read_unsigned_varint(client_fd) - 1;
+    for (uint32_t i = 0; i < forgotten_topics_data_size; i++) { 
+        auto forgotten_topic = std::make_shared<ForgottenTopics>();
+        recv_all(client_fd, buffer_16B.data(), buffer_16B.size());
+        forgotten_topic->forgotten_topic_topic_id_ = buffer_16B;
+        
+        uint32_t partition_size = read_unsigned_varint(client_fd) - 1;
+        for (uint32_t j = 0; j < partition_size; j++) { 
+            recv_all(client_fd, buffer_4B.data(), buffer_4B.size());
+            int32_t partition_id = read_big_endian<int32_t>(buffer_4B.data());
+            forgotten_topic->forgotten_topic_partitions_.push_back(partition_id);
+            
+            // tag_field
+            recv_all(client_fd, buffer_1B.data(), buffer_1B.size());
+        }
+        // tag_field
+        recv_all(client_fd, buffer_1B.data(), buffer_1B.size());
+        forgotten_topics_.push_back(forgotten_topic);
     }
     
 }
@@ -931,7 +954,7 @@ void FetchRequest::print() {
     std::cout << "session_id: " << session_id_ << std::endl;
     std::cout << "session_epoch: " << session_epoch_ << std::endl;
     this->print_topics_();
-
+    this->print_forgotten_topics_();
 }
 
 void FetchRequest::print_topics_() {
@@ -957,6 +980,28 @@ void FetchRequest::print_topics_() {
             std::cout << "log_start_offset: " << partitions[j].log_start_offset << std::endl;
             std::cout << "parition_max_bytes: " << partitions[j].parition_max_bytes << std::endl;
         }
+    }
+    std::cout << "--------" << std::endl;
+    std::cout << "<<<<<<<<<<" << std::endl;
+}
+
+void FetchRequest::print_forgotten_topics_() {
+    std::cout << ">>>>>>>>>>>" << std::endl;
+    std::cout << "--------" << std::endl;
+    for (size_t i = 0; i < forgotten_topics_.size(); i++) {
+        std::cout << "forgotten_topics_num: " << i << "/" << forgotten_topics_.size()-1 << std::endl;
+        std::cout << "forgotten_topics_uuid: ";
+        for (size_t j = 0; j < forgotten_topics_[i]->forgotten_topic_topic_id_.size(); j++) {
+            printf("%02x", forgotten_topics_[i]->forgotten_topic_topic_id_[j]);
+        }
+        std::cout << std::endl;
+        auto partitions = forgotten_topics_[i]->forgotten_topic_partitions_;
+        for (size_t j = 0; j < partitions.size(); j++) {
+            std::cout << "----" << std::endl;
+            std::cout << "partition_id: ";
+            std::cout << partitions[j] << " " << std::endl;
+        }
+        std::cout << std::endl;
     }
     std::cout << "--------" << std::endl;
     std::cout << "<<<<<<<<<<" << std::endl;
