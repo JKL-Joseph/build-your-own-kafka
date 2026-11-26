@@ -298,9 +298,9 @@ public:
 
     void parse(int client_fd);
     void print();
-    void print_partitions_();
+    void print_topics_();
 private:
-    struct partition {
+struct partition {
         int32_t partition;
         int32_t current_leader_epoch;
         int64_t fetch_offset;
@@ -313,6 +313,11 @@ private:
         int32_t replica_id;
         int64_t replica_epoch;
     };
+
+    struct topics {
+        std::array<uint8_t, 16> topic_topic_id_; // uuid
+        std::vector<partition> partitions;
+    };
 private:
     int32_t max_wait_ms_;
     int32_t min_bytes_;
@@ -322,8 +327,7 @@ private:
     int32_t session_epoch_;
 
     // topics: topic_id [partitions]
-    std::array<uint8_t, 16> topic_topic_id_; // uuid
-    std::vector<std::shared_ptr<partition>> partitions_;
+    std::vector<std::shared_ptr<topics>> topics_;
 
     // forgotten_topics_data: topic_id [partitions]
     std::array<uint8_t, 16> forgotten_topic_topic_id_;

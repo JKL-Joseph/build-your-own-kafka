@@ -884,38 +884,43 @@ void FetchRequest::parse(int client_fd) {
     session_epoch_ = read_big_endian<int32_t>(buffer_4B.data());
     
     // 7 topics: topic_id [partitions]
+    uint32_t topic_num = read_unsigned_varint(client_fd) - 1;
     // 7.1 topic_id
-    recv_all(client_fd, buffer_16B.data(), buffer_16B.size());
-    topic_topic_id_ = buffer_16B;
-    // 7.2 partitions
-    uint32_t partition_num = read_unsigned_varint(client_fd);
-    std::cout << "partition_num: " << partition_num << std::endl;
-    for (uint32_t i = 0; i < partition_num - 1; i++) {
-        auto partition_element = std::make_shared<partition>();
-        // 7.2.1 partition_id
-        recv_all(client_fd, buffer_4B.data(), buffer_4B.size());
-        partition_element->partition = read_big_endian<int32_t>(buffer_4B.data());
-        // 7.2.2 current_leader_eopch
-        recv_all(client_fd, buffer_4B.data(), buffer_4B.size());
-        partition_element->current_leader_epoch = read_big_endian<int32_t>(buffer_4B.data());
-        // 7.2.3 fetch_offset
-        recv_all(client_fd, buffer_8B.data(), buffer_8B.size());
-        partition_element->fetch_offset = read_big_endian<int64_t>(buffer_8B.data());
-        // 7.2.4 last_fetched_epoch
-        recv_all(client_fd, buffer_4B.data(), buffer_4B.size());
-        partition_element->last_fetched_epoch = read_big_endian<int32_t>(buffer_4B.data());
-        // 7.2.5 log_start_offset
-        recv_all(client_fd, buffer_8B.data(), buffer_8B.size());
-        partition_element->log_start_offset = read_big_endian<int64_t>(buffer_8B.data());
-        // 7.2.6 partition_max_bytes
-        recv_all(client_fd, buffer_4B.data(), buffer_4B.size());
-        partition_element->parition_max_bytes = read_big_endian<int32_t>(buffer_4B.data());
-        
-        // tag_field
-        recv_all(client_fd, buffer_1B.data(), buffer_1B.size());
+    for (uint32_t i = 0; i < topic_num; i++) {
+        auto topic = std::make_shared<topics>();
+        recv_all(client_fd, buffer_16B.data(), buffer_16B.size());
+        topic->topic_topic_id_ = buffer_16B;
+        // 7.2 partitions
+        uint32_t partition_num = read_unsigned_varint(client_fd) - 1;
+        std::cout << "partition_num: " << partition_num << std::endl;
+        for (uint32_t i = 0; i < partition_num; i++) {
+            struct partition partition_element;
+            // 7.2.1 partition_id
+            recv_all(client_fd, buffer_4B.data(), buffer_4B.size());
+            partition_element.partition = read_big_endian<int32_t>(buffer_4B.data());
+            // 7.2.2 current_leader_eopch
+            recv_all(client_fd, buffer_4B.data(), buffer_4B.size());
+            partition_element.current_leader_epoch = read_big_endian<int32_t>(buffer_4B.data());
+            // 7.2.3 fetch_offset
+            recv_all(client_fd, buffer_8B.data(), buffer_8B.size());
+            partition_element.fetch_offset = read_big_endian<int64_t>(buffer_8B.data());
+            // 7.2.4 last_fetched_epoch
+            recv_all(client_fd, buffer_4B.data(), buffer_4B.size());
+            partition_element.last_fetched_epoch = read_big_endian<int32_t>(buffer_4B.data());
+            // 7.2.5 log_start_offset
+            recv_all(client_fd, buffer_8B.data(), buffer_8B.size());
+            partition_element.log_start_offset = read_big_endian<int64_t>(buffer_8B.data());
+            // 7.2.6 partition_max_bytes
+            recv_all(client_fd, buffer_4B.data(), buffer_4B.size());
+            partition_element.parition_max_bytes = read_big_endian<int32_t>(buffer_4B.data());
 
-        partitions_.push_back(partition_element);
+            // tag_field
+            recv_all(client_fd, buffer_1B.data(), buffer_1B.size());
+            topic->partitions.push_back(partition_element);
+        }
+        topics_.push_back(topic);
     }
+    
 }
 
 void FetchRequest::print() {
@@ -925,27 +930,33 @@ void FetchRequest::print() {
     std::cout << "isolation_level: " << (int)isolation_level_ << std::endl;
     std::cout << "session_id: " << session_id_ << std::endl;
     std::cout << "session_epoch: " << session_epoch_ << std::endl;
-    std::cout << "topic_topic_id: " << std::endl;
-    for (auto &topic_topic_id : topic_topic_id_) {
-        std::cout << std::hex << static_cast<int>(topic_topic_id);
-    }
-    std::cout << std::endl;
-    this->print_partitions_();
+    this->print_topics_();
 
 }
 
-void FetchRequest::print_partitions_() {
+void FetchRequest::print_topics_() {
     std::cout << ">>>>>>>>>>>" << std::endl;
-    std::cout << "partitions_nums: " << partitions_.size() << std::endl;
-    for (int i = 0; i < partitions_.size(); i++) {
-        std::cout << "-----" << std::endl;
-        std::cout << "parititon_num: " << i << std::endl;
-        std::cout << "partition_id" << partitions_[i]->partition << std::endl;
-        std::cout << "current_leader_epoch: " << partitions_[i]->current_leader_epoch << std::endl;
-        std::cout << "fetch_offset: " << partitions_[i]->fetch_offset << std::endl;
-        std::cout << "last_fetched_epoch: " << partitions_[i]->last_fetched_epoch << std::endl;
-        std::cout << "log_start_offset: " << partitions_[i]->log_start_offset << std::endl;
-        std::cout << "parition_max_bytes: " << partitions_[i]->parition_max_bytes << std::endl;
+    std::cout << "topics_nums: " << topics_.size() << std::endl;
+    std::cout << "--------" << std::endl;
+    for (size_t i = 0; i < topics_.size(); i++) {
+        std::cout << "topic_num: " << i << std::endl;
+        std::cout << "topic_uuid: ";
+        for (size_t j = 0; j < topics_[i]->topic_topic_id_.size(); j++) {
+            std::cout << std::hex << static_cast<int>(topics_[i]->topic_topic_id_[j]);
+        }
+        std::cout << std::endl;
+        auto partitions = topics_[i]->partitions;
+        for (size_t j = 0; j < partitions.size(); j++) {
+            std::cout << "----" << std::endl;
+            std::cout << "partition_num: " << j << "/" <<  partitions.size() - 1 << std::endl;
+            std::cout << "partition_id" << partitions[j].partition << std::endl;
+            std::cout << "current_leader_epoch: " << partitions[j].current_leader_epoch << std::endl;
+            std::cout << "fetch_offset: " << partitions[j].fetch_offset << std::endl;
+            std::cout << "last_fetched_epoch: " << partitions[j].last_fetched_epoch << std::endl;
+            std::cout << "log_start_offset: " << partitions[j].log_start_offset << std::endl;
+            std::cout << "parition_max_bytes: " << partitions[j].parition_max_bytes << std::endl;
+        }
     }
+    std::cout << "--------" << std::endl;
     std::cout << "<<<<<<<<<<" << std::endl;
 }
