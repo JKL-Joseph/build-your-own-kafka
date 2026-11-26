@@ -1055,7 +1055,8 @@ std::vector<uint8_t> FetchRequest::build_fetch_response_body(const MetadataManag
             // 4.2.2.2.5 log_start_offset
             append_big_endian<int64_t>(partition_response_body, 0);
 
-            // 
+            // 4.2.2.2.6 aborted_transactions
+            std::vector<uint8_t> aborted_transactions_count = uint32_to_unsigned_varint((uint32_t)1);
             partitions_response.insert(partitions_response.end(), partition_response_body.begin(), partition_response_body.end());
         }
         fetch_response_body.insert(fetch_response_body.end(), topic_uuid.begin(), topic_uuid.end());
