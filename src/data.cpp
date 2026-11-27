@@ -1026,55 +1026,55 @@ std::vector<uint8_t> FetchRequest::build_fetch_response_body(const MetadataManag
         
         // 4.2.2 partitions
         auto partitions = topic->partitions;
-        std::vector<uint8_t> partitions_response;
-        // 4.2.2.1 partition length
-        std::vector<uint8_t> partition_length = uint32_to_unsigned_varint(uint32_t(partitions.size() + 1));
-        partitions_response.insert(partitions_response.end(), partition_length.begin(), partition_length.end());
-        // 4.2.2.2 partition body
-        for (auto partition : partitions) { 
-            std::vector<uint8_t> partition_response_body;
-            // 4.2.2.2.1 partition id
-            int32_t partition_id = partition.partition;
-            append_big_endian<int32_t>(partition_response_body, partition_id);
+        std::vector<uint8_t> partitions_response = FetchRequest::fetch_request_body_partitions(metadata_manager, topic);
+        // // 4.2.2.1 partition length
+        // std::vector<uint8_t> partition_length = uint32_to_unsigned_varint(uint32_t(partitions.size() + 1));
+        // partitions_response.insert(partitions_response.end(), partition_length.begin(), partition_length.end());
+        // // 4.2.2.2 partition body
+        // for (auto partition : partitions) { 
+        //     std::vector<uint8_t> partition_response_body;
+        //     // 4.2.2.2.1 partition id
+        //     int32_t partition_id = partition.partition;
+        //     append_big_endian<int32_t>(partition_response_body, partition_id);
 
-            // 4.2.2.2.2 error_code
-            int16_t error_code = 0;
-            if (metadata_manager.is_topic_exist(topic_uuid)) {
-                error_code = 0;
-            } else {
-                error_code = 100;
-            }
-            append_big_endian<int16_t>(partition_response_body, error_code);
+        //     // 4.2.2.2.2 error_code
+        //     int16_t error_code = 0;
+        //     if (metadata_manager.is_topic_exist(topic_uuid)) {
+        //         error_code = 0;
+        //     } else {
+        //         error_code = 100;
+        //     }
+        //     append_big_endian<int16_t>(partition_response_body, error_code);
             
-            // 4.2.2.2.3 high watermark
-            append_big_endian<int64_t>(partition_response_body, 0);
+        //     // 4.2.2.2.3 high watermark
+        //     append_big_endian<int64_t>(partition_response_body, 0);
 
-            // 4.2.2.2.4 last_stable_offset
-            append_big_endian<int64_t>(partition_response_body, 0);
+        //     // 4.2.2.2.4 last_stable_offset
+        //     append_big_endian<int64_t>(partition_response_body, 0);
 
-            // 4.2.2.2.5 log_start_offset
-            append_big_endian<int64_t>(partition_response_body, 0);
+        //     // 4.2.2.2.5 log_start_offset
+        //     append_big_endian<int64_t>(partition_response_body, 0);
 
-            // 4.2.2.2.6 aborted_transactions
-            // | length | producer_id  first_offset |
-            std::vector<uint8_t> aborted_transactions_count = uint32_to_unsigned_varint((uint32_t)1);
-            partition_response_body.insert(partition_response_body.end(), aborted_transactions_count.begin(), aborted_transactions_count.end());
-            // 4.2.2.2.7 prefered_read_replicia
-            append_big_endian<int32_t>(partition_response_body, 0);            
+        //     // 4.2.2.2.6 aborted_transactions
+        //     // | length | producer_id  first_offset |
+        //     std::vector<uint8_t> aborted_transactions_count = uint32_to_unsigned_varint((uint32_t)1);
+        //     partition_response_body.insert(partition_response_body.end(), aborted_transactions_count.begin(), aborted_transactions_count.end());
+        //     // 4.2.2.2.7 prefered_read_replicia
+        //     append_big_endian<int32_t>(partition_response_body, 0);            
             
-            // 4.2.2.2.8 records (compact_string)
-            std::vector<uint8_t> records_length = uint32_to_unsigned_varint((uint32_t)1);
-            partition_response_body.insert(partition_response_body.end(), records_length.begin(), records_length.end());
+        //     // 4.2.2.2.8 records (compact_string)
+        //     std::vector<uint8_t> records_length = uint32_to_unsigned_varint((uint32_t)1);
+        //     partition_response_body.insert(partition_response_body.end(), records_length.begin(), records_length.end());
 
-            // 4.2.2.2.9 diverging_epoch<tag: 0>
-            append_big_endian<uint8_t>(partition_response_body, 0);
-            // std::vector<uint8_t> diverging_epoch_count = uint32_to_unsigned_varint((uint32_t)1);
-            // partition_response_body.insert(partition_response_body.end(), diverging_epoch_count.begin(), diverging_epoch_count.end());
+        //     // 4.2.2.2.9 diverging_epoch<tag: 0>
+        //     append_big_endian<uint8_t>(partition_response_body, 0);
+        //     // std::vector<uint8_t> diverging_epoch_count = uint32_to_unsigned_varint((uint32_t)1);
+        //     // partition_response_body.insert(partition_response_body.end(), diverging_epoch_count.begin(), diverging_epoch_count.end());
 
 
             
-            partitions_response.insert(partitions_response.end(), partition_response_body.begin(), partition_response_body.end());
-        }
+        //     partitions_response.insert(partitions_response.end(), partition_response_body.begin(), partition_response_body.end());
+        // }
         fetch_response_body.insert(fetch_response_body.end(), topic_uuid.begin(), topic_uuid.end());
         fetch_response_body.insert(fetch_response_body.end(), partitions_response.begin(), partitions_response.end());
         // Topic Response TAG_BUFFER
@@ -1083,4 +1083,52 @@ std::vector<uint8_t> FetchRequest::build_fetch_response_body(const MetadataManag
     // 5 tag_buffer
     append_big_endian<uint8_t>(fetch_response_body, (uint8_t)0);
     return fetch_response_body;
+}
+
+std::vector<uint8_t> FetchRequest::fetch_request_body_partitions(const MetadataManager& metadata_manager, const std::shared_ptr<topics>& topic) {
+    std::vector<uint8_t> partitions_response;
+    auto partitions = topic->partitions;
+    auto topic_uuid = topic->topic_topic_id_;
+    // 4.2.2.1 partition length
+    std::vector<uint8_t> partition_length = uint32_to_unsigned_varint(uint32_t(partitions.size() + 1));
+    partitions_response.insert(partitions_response.end(), partition_length.begin(), partition_length.end());
+    // 4.2.2.2 partition body
+    for (auto partition : partitions) { 
+        std::vector<uint8_t> partition_response_body;
+        // 4.2.2.2.1 partition id
+        int32_t partition_id = partition.partition;
+        append_big_endian<int32_t>(partition_response_body, partition_id);
+        // 4.2.2.2.2 error_code
+        int16_t error_code = 0;
+        if (metadata_manager.is_topic_exist(topic_uuid)) {
+            error_code = 0;
+        } else {
+            error_code = 100;
+        }
+        append_big_endian<int16_t>(partition_response_body, error_code);
+        
+        // 4.2.2.2.3 high watermark
+        append_big_endian<int64_t>(partition_response_body, 0);
+        // 4.2.2.2.4 last_stable_offset
+        append_big_endian<int64_t>(partition_response_body, 0);
+        // 4.2.2.2.5 log_start_offset
+        append_big_endian<int64_t>(partition_response_body, 0);
+        // 4.2.2.2.6 aborted_transactions
+        // | length | producer_id  first_offset |
+        std::vector<uint8_t> aborted_transactions_count = uint32_to_unsigned_varint((uint32_t)1);
+        partition_response_body.insert(partition_response_body.end(), aborted_transactions_count.begin(), aborted_transactions_count.end());
+        // 4.2.2.2.7 prefered_read_replicia
+        append_big_endian<int32_t>(partition_response_body, 0);            
+        
+        // 4.2.2.2.8 records (compact_string)
+        std::vector<uint8_t> records_length = uint32_to_unsigned_varint((uint32_t)1);
+        partition_response_body.insert(partition_response_body.end(), records_length.begin(), records_length.end());
+        // 4.2.2.2.9 diverging_epoch<tag: 0>
+        append_big_endian<uint8_t>(partition_response_body, 0);
+        // std::vector<uint8_t> diverging_epoch_count = uint32_to_unsigned_varint((uint32_t)1);
+        // partition_response_body.insert(partition_response_body.end(), diverging_epoch_count.begin(), diverging_epoch_count.end());
+        
+        partitions_response.insert(partitions_response.end(), partition_response_body.begin(), partition_response_body.end());
+    }
+    return partitions_response;
 }

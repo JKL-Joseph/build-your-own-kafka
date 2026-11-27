@@ -327,6 +327,7 @@ struct partition {
     };
 public:
     std::vector<uint8_t> build_fetch_response_body(const MetadataManager&);
+    std::vector<uint8_t> fetch_request_body_partitions(const MetadataManager&, const std::shared_ptr<topics>& topic);
 private:
     int32_t max_wait_ms_;
     int32_t min_bytes_;
