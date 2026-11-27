@@ -19,7 +19,9 @@ int main(int argc, char* argv[]) {
     // Disable output buffering
     std::cout << std::unitbuf;
     std::cerr << std::unitbuf;
-
+    for (int i = 0; i < argc; i++) {
+        std::cout << argv[i] << std::endl;
+    }
     int server_fd = socket(AF_INET, SOCK_STREAM, 0);
     if (server_fd < 0) {
         std::cerr << "Failed to create server socket: " << std::endl;
