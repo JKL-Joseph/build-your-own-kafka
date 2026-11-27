@@ -1043,16 +1043,17 @@ std::vector<uint8_t> FetchRequest::fetch_request_body_partitions(const MetadataM
     auto partitions = topic->partitions;
     auto topic_uuid = topic->topic_topic_id_;
 
-    // 
+    // find this topic and its' partitions
     int16_t error_code = 0;
-    std::vector<std::shared_ptr<Value>> topic_value = metadata_manager.get_topic_partitions(topic_uuid);
-    if (topic_value.empty()) {
+    std::vector<std::shared_ptr<Value>> topic_value_meta = metadata_manager.get_topic_partitions(topic_uuid);
+    if (topic_value_meta.empty()) {
         std::cout << "[" << __FILE__ << ":" << __LINE__ << "][ERROR]: ";
         std::cout << "Topic_Value is empty, Topic not exists" << std::endl;
         error_code = 100;
     } else { 
         error_code = 0;
     }
+
     // 4.2.2.1 partition length
     std::vector<uint8_t> partition_length = uint32_to_unsigned_varint(uint32_t(partitions.size() + 1));
     partitions_response.insert(partitions_response.end(), partition_length.begin(), partition_length.end());
@@ -1061,15 +1062,25 @@ std::vector<uint8_t> FetchRequest::fetch_request_body_partitions(const MetadataM
         std::vector<uint8_t> partition_response_body;
         // 4.2.2.2.1 partition id
         int32_t partition_id = partition.partition;
+
         append_big_endian<int32_t>(partition_response_body, partition_id);
         // 4.2.2.2.2 error_code
+        std::shared_ptr<PartitionRecord> partition_value_meta;
         if (error_code == 0) {
-            for (auto &value : topic_value) { 
+            for (auto &value : topic_value_meta) { 
                 // std::cout << "topic_value_type: " << std::hex << value->get_type();
                 printf(" topic_value_type: %02x\n", value->get_type());
+                if (value->get_type() == 0x03) {
+                    if (std::dynamic_pointer_cast<PartitionRecord>(value)->get_partition_id() == partition_id) {
+                        std::cout << "[" << __FILE__ << ":" << __LINE__ << "][INFO]: ";
+                        std::cout << "Find partition value!" << std::endl;
+                        partition_value_meta = std::dynamic_pointer_cast<PartitionRecord>(value);
+                        break;
+                    }
+                }
             }   
         }
-        
+
         append_big_endian<int16_t>(partition_response_body, error_code);
         
         // 4.2.2.2.3 high watermark
