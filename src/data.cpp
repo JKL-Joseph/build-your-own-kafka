@@ -1057,7 +1057,8 @@ std::vector<uint8_t> FetchRequest::fetch_request_body_partitions(const MetadataM
             error_code = 0;
             std::vector<std::shared_ptr<Value>> topic_value = metadata_manager.get_topic_partitions(topic_uuid);
             for (auto &value : topic_value) { 
-                std::cout << "topic_value_type: " << std::hex << value->get_type();
+                // std::cout << "topic_value_type: " << std::hex << value->get_type();
+                printf(" topic_value_type: %02x\n", value->get_type());
             }
             
         } else {
