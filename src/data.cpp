@@ -1136,10 +1136,10 @@ std::vector<uint8_t> FetchRequest::fetch_request_body_partitions(const MetadataM
         append_big_endian<int32_t>(partition_response_body, 0);            
         
         // 4.2.2.2.8 records (compact_string)
-        std::vector<uint8_t> record_body = partition_value_meta->get_response_data();
-        std::vector<uint8_t> records_length = uint32_to_unsigned_varint((uint32_t)(record_body.size()+1));
-        partition_response_body.insert(partition_response_body.end(), records_length.begin(), records_length.end());
-        partition_response_body.insert(partition_response_body.end(), record_body.begin(), record_body.end());
+        // std::vector<uint8_t> record_body = partition_value_meta->get_response_data();
+        std::vector<uint8_t> records_length = uint32_to_unsigned_varint((uint32_t)(1));
+        // partition_response_body.insert(partition_response_body.end(), records_length.begin(), records_length.end());
+        // partition_response_body.insert(partition_response_body.end(), record_body.begin(), record_body.end());
         // 4.2.2.2.9 diverging_epoch<tag: 0>
         append_big_endian<uint8_t>(partition_response_body, 0);
         // std::vector<uint8_t> diverging_epoch_count = uint32_to_unsigned_varint((uint32_t)1);
