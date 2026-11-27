@@ -51,8 +51,13 @@ std::vector<std::shared_ptr<Value>> MetadataManager::get_topic_partitions(const 
 } 
 
 std::vector<std::shared_ptr<Value>> MetadataManager::get_topic_partitions(const std::array<uint8_t, 16>& topic_uuid) const{
-    std::vector<std::shared_ptr<Value>> partition_value_vector = topic_uuid_to_partitions_[topic_uuid];
-    return partition_value_vector;
+    // std::vector<std::shared_ptr<Value>> partition_value_vector = topic_uuid_to_partitions_[topic_uuid];
+    auto it = topic_uuid_to_partitions_.find(topic_uuid);
+    if (it == topic_uuid_to_partitions_.end()) {
+        return {};
+    }
+
+    return it->second;
 }
 std::array<uint8_t, 16> MetadataManager::get_topic_uuid(const std::string& topic_name) {
     return topic_name_to_uuid_[topic_name];
