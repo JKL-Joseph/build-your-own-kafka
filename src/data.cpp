@@ -1042,6 +1042,17 @@ std::vector<uint8_t> FetchRequest::fetch_request_body_partitions(const MetadataM
     std::vector<uint8_t> partitions_response;
     auto partitions = topic->partitions;
     auto topic_uuid = topic->topic_topic_id_;
+
+    // 
+    int16_t error_code = 0;
+    std::vector<std::shared_ptr<Value>> topic_value = metadata_manager.get_topic_partitions(topic_uuid);
+    if (topic_value.empty()) {
+        std::cout << "[" << __FILE__ << ":" << __LINE__ << "][ERROR]: ";
+        std::cout << "Topic_Value is empty, Topic not exists" << std::endl;
+        error_code = 100;
+    } else { 
+        error_code = 0;
+    }
     // 4.2.2.1 partition length
     std::vector<uint8_t> partition_length = uint32_to_unsigned_varint(uint32_t(partitions.size() + 1));
     partitions_response.insert(partitions_response.end(), partition_length.begin(), partition_length.end());
@@ -1052,18 +1063,13 @@ std::vector<uint8_t> FetchRequest::fetch_request_body_partitions(const MetadataM
         int32_t partition_id = partition.partition;
         append_big_endian<int32_t>(partition_response_body, partition_id);
         // 4.2.2.2.2 error_code
-        int16_t error_code = 0;
-        if (metadata_manager.is_topic_exist(topic_uuid)) {
-            error_code = 0;
-            std::vector<std::shared_ptr<Value>> topic_value = metadata_manager.get_topic_partitions(topic_uuid);
+        if (error_code == 0) {
             for (auto &value : topic_value) { 
                 // std::cout << "topic_value_type: " << std::hex << value->get_type();
                 printf(" topic_value_type: %02x\n", value->get_type());
-            }
-            
-        } else {
-            error_code = 100;
+            }   
         }
+        
         append_big_endian<int16_t>(partition_response_body, error_code);
         
         // 4.2.2.2.3 high watermark
