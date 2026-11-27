@@ -20,6 +20,7 @@ int main(int argc, char* argv[]) {
     std::cout << std::unitbuf;
     std::cerr << std::unitbuf;
     for (int i = 0; i < argc; i++) {
+        std::cout << "Arg " << i << ": ";
         std::cout << argv[i] << std::endl;
     }
     int server_fd = socket(AF_INET, SOCK_STREAM, 0);
