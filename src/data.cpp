@@ -759,6 +759,45 @@ void PartitionRecord::print_value() {
     std::cout << "tagged_field_cnt_: " << this->tagged_field_cnt_ << std::endl;
     std::cout << "<<<<<< Value [PartitionRecord] <<<<<< " << std::endl;
 }
+
+
+std::vector<uint8_t> PartitionRecord::get_response_data() {
+    std::vector<uint8_t> buffer;
+    std::vector<uint8_t> response_data;
+    append_big_endian<int8_t>(response_data, this->get_frame_version());
+    append_big_endian<int8_t>(response_data, this->get_type());
+    append_big_endian<int8_t>(response_data, this->version_);
+    append_big_endian<int32_t>(response_data, this->partition_id_);
+    response_data.insert(response_data.end(), this->topic_uuid_.begin(), this->topic_uuid_.end());
+    
+    buffer = uint32_to_unsigned_varint(this->replica_array_length_);
+    response_data.insert(response_data.end(), buffer.begin(), buffer.end());
+    // append_big_endian<uint32_t>(response_data, this->replica_array_length_);
+    for (auto& replica : this->replica_array_) {
+        append_big_endian<int32_t>(response_data, replica);
+    }
+    
+    buffer = uint32_to_unsigned_varint(this->length_of_in_sync_replica_array_);
+    response_data.insert(response_data.end(), buffer.begin(), buffer.end());
+    // append_big_endian<uint32_t>(response_data, this->replica_array_length_);
+    for (auto& val : this->in_sync_replica_array_) {
+        append_big_endian<int32_t>(response_data, val);
+    }
+
+    append_big_endian<uint32_t>(response_data, this->length_of_removing_replica_array_);
+    append_big_endian<uint32_t>(response_data, this->length_of_adding_replica_array_);
+
+    append_big_endian<int32_t>(response_data, this->leader_);
+    append_big_endian<int32_t>(response_data, this->leader_epoch_);
+    append_big_endian<int32_t>(response_data, this->partition_epoch_);
+
+    append_big_endian<uint32_t>(response_data, this->length_of_Directories_array_);
+    for (auto& val : this->directories_array_) {
+        response_data.insert(response_data.end(), val.begin(), val.end());
+    }
+
+    append_big_endian<uint32_t>(response_data, this->tagged_field_cnt_);
+}
 // <<<<<<<<<< Value End <<<<<<<<<<
 
 
@@ -1097,8 +1136,10 @@ std::vector<uint8_t> FetchRequest::fetch_request_body_partitions(const MetadataM
         append_big_endian<int32_t>(partition_response_body, 0);            
         
         // 4.2.2.2.8 records (compact_string)
-        std::vector<uint8_t> records_length = uint32_to_unsigned_varint((uint32_t)1);
+        std::vector<uint8_t> record_body = partition_value_meta->get_response_data();
+        std::vector<uint8_t> records_length = uint32_to_unsigned_varint((uint32_t)(record_body.size()+1));
         partition_response_body.insert(partition_response_body.end(), records_length.begin(), records_length.end());
+        partition_response_body.insert(partition_response_body.end(), record_body.begin(), record_body.end());
         // 4.2.2.2.9 diverging_epoch<tag: 0>
         append_big_endian<uint8_t>(partition_response_body, 0);
         // std::vector<uint8_t> diverging_epoch_count = uint32_to_unsigned_varint((uint32_t)1);

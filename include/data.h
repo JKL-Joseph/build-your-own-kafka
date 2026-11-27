@@ -213,6 +213,8 @@ public:
 
     uint32_t get_isr_array_length() {return length_of_in_sync_replica_array_;};
     std::vector<int32_t> get_isr_array() {return in_sync_replica_array_;};
+
+    std::vector<uint8_t> get_response_data();
 private: // type = 0x03
     int8_t version_;
     int32_t partition_id_;
