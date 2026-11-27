@@ -36,6 +36,18 @@ int main(int argc, char* argv[]) {
             std::cout << "[CONFIG] " << line << '\n';
         }
     }
+    std::string log_dirs = "/tmp/kraft-combined-logs";
+
+std::cout << "Checking log directory: " << log_dirs << '\n';
+
+if (std::filesystem::exists(log_dirs)) {
+    for (const auto& entry :
+         std::filesystem::recursive_directory_iterator(log_dirs)) {
+        std::cout << "[FILE] " << entry.path() << '\n';
+    }
+} else {
+    std::cout << "Log directory does not exist!\n";
+}
     int server_fd = socket(AF_INET, SOCK_STREAM, 0);
     if (server_fd < 0) {
         std::cerr << "Failed to create server socket: " << std::endl;
