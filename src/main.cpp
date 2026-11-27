@@ -23,6 +23,19 @@ int main(int argc, char* argv[]) {
         std::cout << "Arg " << i << ": ";
         std::cout << argv[i] << std::endl;
     }
+    if (argc > 1) {
+        std::ifstream config(argv[1]);
+
+        if (!config.is_open()) {
+            std::cerr << "Failed to open config file: " << argv[1] << '\n';
+            return 1;
+        }
+
+        std::string line;
+        while (std::getline(config, line)) {
+            std::cout << "[CONFIG] " << line << '\n';
+        }
+    }
     int server_fd = socket(AF_INET, SOCK_STREAM, 0);
     if (server_fd < 0) {
         std::cerr << "Failed to create server socket: " << std::endl;
