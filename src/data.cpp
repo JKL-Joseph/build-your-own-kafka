@@ -1056,7 +1056,10 @@ std::vector<uint8_t> FetchRequest::fetch_request_body_partitions(const MetadataM
         if (metadata_manager.is_topic_exist(topic_uuid)) {
             error_code = 0;
             std::vector<std::shared_ptr<Value>> topic_value = metadata_manager.get_topic_partitions(topic_uuid);
-            std::cout << "topic_value_type: " << topic_value[0]->get_type();
+            for (auto &value : topic_value) { 
+                std::cout << "topic_value_type: " << value->get_type();
+            }
+            
         } else {
             error_code = 100;
         }
