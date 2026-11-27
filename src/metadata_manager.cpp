@@ -1,4 +1,5 @@
 #include "../include/metadata_manager.h"
+#include <array>
 #include <cstdint>
 #include <memory>
 size_t MetadataManager::TopicIdHash::operator()(const std::array<uint8_t, 16>& id) const{
@@ -49,6 +50,10 @@ std::vector<std::shared_ptr<Value>> MetadataManager::get_topic_partitions(const 
     return partition_value_vector;
 } 
 
+std::vector<std::shared_ptr<Value>> MetadataManager::get_topic_partitions(const std::array<uint8_t, 16>& topic_uuid) const{
+    std::vector<std::shared_ptr<Value>> partition_value_vector = topic_uuid_to_partitions_[topic_uuid];
+    return partition_value_vector;
+}
 std::array<uint8_t, 16> MetadataManager::get_topic_uuid(const std::string& topic_name) {
     return topic_name_to_uuid_[topic_name];
 }
