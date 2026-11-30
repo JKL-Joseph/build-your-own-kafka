@@ -2,6 +2,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <filesystem>
 #include <fstream>
 #include <memory>
 #include <string>
@@ -1194,6 +1195,9 @@ void ConfigFile::print_log_file() {
 
 void ConfigFile::read_log_file() {
     for (auto& log_path : log_paths_) {
+        if (std::filesystem::is_directory(log_path)) {
+            std::cout << "[LOG FILE]: **********" << log_path << std::endl;
+        }
         std::ifstream file(log_path);
         if (!file.is_open()) {
             std::cout << "[ERROR] Failed to open log file: " << log_path << std::endl;
