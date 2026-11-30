@@ -361,6 +361,7 @@ public:
 
     std::vector<std::string> fill_log_path();
     void print_config();
+    void print_log_file();
 private:
     std::string config_path_;
     std::vector<std::string> log_paths_;

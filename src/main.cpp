@@ -27,17 +27,7 @@ int main(int argc, char* argv[]) {
         ConfigFile config(argv[1]);
         config.fill_log_path();
         config.print_config();
-        // std::ifstream config(argv[1]);
-
-        // if (!config.is_open()) {
-        //     std::cerr << "Failed to open config file: " << argv[1] << '\n';
-        //     return 1;
-        // }
-
-        // std::string line;
-        // while (std::getline(config, line)) {
-        //     std::cout << "[CONFIG] " << line << '\n';
-        // }
+        config.print_log_file();
     }
     std::string log_dirs = "/tmp/kraft-combined-logs";
 
