@@ -25,10 +25,11 @@ int main(int argc, char* argv[]) {
     }
     if (argc > 1) {
         ConfigFile config(argv[1]);
-        config.fill_log_path();
+        config.fill_log_root_path();
         config.print_config();
+        config.collect_log_files();
         config.print_log_file();
-        config.read_log_file();
+        
     }
     std::string log_dirs = "/tmp/kraft-combined-logs";
 

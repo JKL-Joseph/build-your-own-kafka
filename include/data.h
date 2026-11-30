@@ -359,13 +359,14 @@ public:
         : config_path_(config_path) {}
     ~ConfigFile() = default;
 
-    void fill_log_path();
+    void fill_log_root_path();
     void print_config();
     void print_log_file();
-    void read_log_file();
+    void collect_log_files();
 private:
     std::string config_path_;
-    std::vector<std::string> log_paths_;
+    std::string log_root_path_;
+    std::vector<std::string> log_files_path_;
 };
 
 #endif

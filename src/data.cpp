@@ -1153,7 +1153,7 @@ std::vector<uint8_t> FetchRequest::fetch_request_body_partitions(const MetadataM
 }
 
 
-void ConfigFile::fill_log_path() {
+void ConfigFile::fill_log_root_path() {
     std::ifstream file(config_path_);
     if (!file.is_open()) {
         std::cerr << "Failed to open config file: " << config_path_ << std::endl;
@@ -1165,7 +1165,7 @@ void ConfigFile::fill_log_path() {
         std::string key = line.substr(0, it);
         std::string value = line.substr(it + 1);
         if (key == "log.dirs") {
-            log_paths_.push_back(value);
+            log_root_path_ = value;
             // std::cout << "find log.dirs: " << value << std::endl;
         }
     }
@@ -1187,30 +1187,23 @@ void ConfigFile::print_config() {
 }
 
 void ConfigFile::print_log_file() {
-    for (auto& log_path : log_paths_) {
-        std::cout << "[LOG FILE]: " << log_path << std::endl;
+    for (auto& log_path : log_files_path_) {
+        std::cout << "[LOG FILE PATH]: " << log_path << std::endl;
     }
     return;
 }
 
-void ConfigFile::read_log_file() {
-    for (auto& log_path : log_paths_) {
-        if (!std::filesystem::exists(log_path) || !std::filesystem::is_directory(log_path)) {
-            std::cout << "[ERROR] Log path " << log_path << " does not exist or is not a directory" << std::endl;
-        }
+void ConfigFile::collect_log_files() {
+    std::string root_path = log_root_path_;
+    if (!std::filesystem::exists(root_path) || !std::filesystem::is_directory(root_path)) {
+        std::cout << "[ERROR] Log root path does not exist or is not a directory" << std::endl;
+        return;
+    }
 
-        for (auto& entry : std::filesystem::directory_iterator(log_path)) {
-            if (!entry.is_regular_file()) {
-                std::cout << "[ERROR] " << entry.path() << " is not a regular file" << std::endl;
-            }
-            std::ifstream file(entry.path());
-            std::string line;
-            std::cout << "[" << entry.path() << " CONTEXT" << "]" << std::endl;
-            while (std::getline(file, line)) {
-                std::cout << line << std::endl;
-
-            }
-
+    for (const auto& entry : std::filesystem::recursive_directory_iterator(root_path)) {
+        if (entry.is_regular_file()) {
+            log_files_path_.push_back(entry.path());
         }
     }
+    std::cout << "[INFO] Found " << log_files_path_.size() << " log files" << std::endl;
 }
