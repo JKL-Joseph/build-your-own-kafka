@@ -1189,7 +1189,7 @@ void ConfigFile::print_config() {
 
 void ConfigFile::print_log_file() {
     for (auto& log_path : log_paths_) {
-        std::cout << "Log file: " << log_path << std::endl;
+        std::cout << "[Log FILE]: " << log_path << std::endl;
     }
     return;
 }
