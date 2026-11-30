@@ -1195,18 +1195,22 @@ void ConfigFile::print_log_file() {
 
 void ConfigFile::read_log_file() {
     for (auto& log_path : log_paths_) {
-        if (std::filesystem::is_directory(log_path)) {
-            std::cout << "[LOG FILE]: **********" << log_path << std::endl;
+        if (!std::filesystem::exists(log_path) || !std::filesystem::is_directory(log_path)) {
+            std::cout << "[ERROR] Log path " << log_path << " does not exist or is not a directory" << std::endl;
         }
-        std::ifstream file(log_path);
-        if (!file.is_open()) {
-            std::cout << "[ERROR] Failed to open log file: " << log_path << std::endl;
-            continue;
-        }
-        std::string line;
-        std::cout << "[LOG FILE CONTEXT]: " << log_path << std::endl;
-        while (std::getline(file, line)) {
-            std::cout << line << std::endl;
+
+        for (auto& entry : std::filesystem::directory_iterator(log_path)) {
+            if (!entry.is_regular_file()) {
+                std::cout << "[ERROR] " << entry.path() << " is not a regular file" << std::endl;
+            }
+            std::ifstream file(entry.path());
+            std::string line;
+            std::cout << "[" << entry.path() << " CONTEXT" << "]" << std::endl;
+            while (std::getline(file, line)) {
+                std::cout << line << std::endl;
+
+            }
+
         }
     }
 }
