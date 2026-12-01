@@ -889,6 +889,21 @@ void RecordBatchI::print_record_batch() {
 }
 // <<<<<<<<<< RecordBatchI  <<<<<<<<<<
 
+std::vector<std::string> FetchRequest::get_topic_name_by_uuid(const MetadataManager& metadata_manager) {
+    std::vector<std::string> topic_name(topics_.size());
+    auto topic_name_uid_map = metadata_manager.get_topic_name_to_uuid();
+    for (size_t i = 0; i < topics_.size(); i++) {
+        topic_name[i] = "null";
+        std::array<uint8_t, 16> topic_uuid = topics_[i]->topic_topic_id_;
+        std::cout << std::endl;
+        for (auto it : topic_name_uid_map) {
+            if (it.second == topic_uuid) {
+                topic_name[i] = it.first;
+            }
+        }
+    }
+    return topic_name;
+}
 void FetchRequest::parse(int client_fd) {
     std::array<uint8_t, 4> buffer_4B;
     std::array<uint8_t, 1> buffer_1B;
@@ -1209,4 +1224,31 @@ void ConfigFile::collect_log_files() {
         }
     }
     std::cout << "[INFO] Found " << log_files_path_.size() << " log files" << std::endl;
+}
+
+std::string ConfigFile::get_log_partition_metadata_path(const std::string& str) {
+    for (auto& path : log_files_path_) {
+        if (path.find(str) != std::string::npos && path.find("partition.metadata") != std::string::npos) {
+            return path;
+        }
+    }
+    return "null";
+}
+
+std::string ConfigFile::get_log_partition_path(const std::string& str) {
+    for (auto& path : log_files_path_) {
+        if (path.find(str) != std::string::npos && path.find(".log") != std::string::npos) {
+            return path;
+        }
+    }
+    return "null";
+}
+
+void ConfigFile::read_topic_partition(const std::string& path) {
+    std::cout << "[PATH]: " << path << std::endl;
+    std::string line;
+    std::ifstream file(path);
+    while (std::getline(file, line)) {
+        std::cout << line << std::endl;
+    }
 }

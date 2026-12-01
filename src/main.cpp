@@ -23,8 +23,9 @@ int main(int argc, char* argv[]) {
         std::cout << "Arg " << i << ": ";
         std::cout << argv[i] << std::endl;
     }
+    ConfigFile config;
     if (argc > 1) {
-        ConfigFile config(argv[1]);
+        config.fill_config_path(argv[1]);
         config.fill_log_root_path();
         config.print_config();
         config.collect_log_files();
@@ -159,6 +160,14 @@ int main(int argc, char* argv[]) {
         fetch_request.parse(client_fd);
         fetch_request.print();
         response_body = fetch_request.build_fetch_response_body(metadata_manager);
+        std::vector<std::string> topic_name = fetch_request.get_topic_name_by_uuid(metadata_manager);
+        for (size_t i = 0; i < topic_name.size(); i++) {
+            std::string path1 = config.get_log_partition_metadata_path(topic_name[i]);
+            config.read_topic_partition(path1);
+
+            std::string path2 = config.get_log_partition_path(topic_name[i]);
+            config.read_topic_partition(path2);
+        }
     }
 
     // build the response

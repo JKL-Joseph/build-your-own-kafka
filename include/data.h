@@ -330,6 +330,7 @@ struct partition {
 public:
     std::vector<uint8_t> build_fetch_response_body(const MetadataManager&);
     std::vector<uint8_t> fetch_request_body_partitions(const MetadataManager&, const std::shared_ptr<topics>& topic);
+    std::vector<std::string> get_topic_name_by_uuid(const MetadataManager&);
 private:
     int32_t max_wait_ms_;
     int32_t min_bytes_;
@@ -355,14 +356,18 @@ private:
 
 class ConfigFile {
 public:
-    ConfigFile(std::string config_path)
-        : config_path_(config_path) {}
+    ConfigFile() = default;
     ~ConfigFile() = default;
 
+    void fill_config_path(std::string config_path) {config_path_ = config_path;};
     void fill_log_root_path();
     void print_config();
     void print_log_file();
     void collect_log_files();
+    
+    std::string get_log_partition_metadata_path(const std::string&);
+    std::string get_log_partition_path(const std::string& str);
+    void read_topic_partition(const std::string& path);
 private:
     std::string config_path_;
     std::string log_root_path_;

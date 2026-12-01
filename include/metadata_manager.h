@@ -25,8 +25,9 @@ public:
     bool is_topic_exist(const std::string& topic_name) const;
     bool is_topic_exist(const std::array<uint8_t, 16>& topic_uuid) const;
     
+    std::unordered_map<std::string, std::array<uint8_t, 16>> get_topic_name_to_uuid() const {return topic_name_to_uuid_;};
 
-    private:
+private:
     struct TopicIdHash{
         size_t operator()(const std::array<uint8_t, 16>& topic_uuid) const;
     };    
