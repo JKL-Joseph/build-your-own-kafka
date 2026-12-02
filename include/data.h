@@ -178,7 +178,7 @@ public:
 
     void decode(Decoder& decoder) override;
     void print_value() override;
-    std::vector<uint8_t> get_value_bytes() override {};
+    std::vector<uint8_t> get_value_bytes() override {return {};};
 private: // type = 0x0c
     int8_t version_;
     uint32_t name_length_;
@@ -194,7 +194,7 @@ public:
 
     void decode(Decoder& decoder) override;
     void print_value() override;
-    std::vector<uint8_t> get_value_bytes() override {};
+    std::vector<uint8_t> get_value_bytes() override {return {};};
     std::string get_topic_name() {return topic_name_;};
     std::array<uint8_t, 16> get_topic_uuid() {return topic_uuid_;};
 private: // type = 0x02
@@ -212,7 +212,7 @@ public:
 
     void decode(Decoder& decoder) override;
     void print_value() override;
-    std::vector<uint8_t> get_value_bytes() override;
+    std::vector<uint8_t> get_value_bytes() override {return {};};
     std::array<uint8_t, 16> get_topic_uuid() {return topic_uuid_;};
     int32_t get_partition_id() {return partition_id_;};
     int32_t get_leader_id() {return leader_;};
