@@ -251,8 +251,8 @@ public:
     RawRecord(int32_t value_length, Decoder& decoder);
     ~RawRecord() override = default;
 
-    void decode(Decoder& decoder) override;
-    void print_value() override;
+    void decode(Decoder& decoder) override {};
+    void print_value() override {};
 private:
     std::vector<uint8_t> raw_data_;
 };
