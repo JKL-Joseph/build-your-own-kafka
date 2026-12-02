@@ -131,9 +131,9 @@ int main(int argc, char* argv[]) {
         RecordBatchI record_batch;
         record_batch.decode(decoder);
         
-        printf(">>>>>>>>>>>> RecordBatchI[%d] >>>>>>>>>>>>\n", cnt);
-        record_batch.print_record_batch();
-        printf("<<<<<<<<<<<< RecordBatchI[%d] <<<<<<<<<<<<\n", cnt++);
+        // printf(">>>>>>>>>>>> RecordBatchI[%d] >>>>>>>>>>>>\n", cnt);
+        // record_batch.print_record_batch();
+        // printf("<<<<<<<<<<<< RecordBatchI[%d] <<<<<<<<<<<<\n", cnt++);
         record_batch_list.push_back(std::move(record_batch)); 
     }
     
