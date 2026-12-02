@@ -139,6 +139,7 @@ public:
     std::string read_compact_string(uint32_t length);
     std::array<uint8_t, 16> read_uuid();
     std::vector<uint8_t> read_bytes(uint32_t length);
+    std::vector<uint8_t> get_raw_bytes(size_t start_pos, size_t length) { return std::vector<uint8_t>(buffer_.begin() + start_pos, buffer_.begin() + start_pos + length); };
 public:
     size_t size() { return buffer_.size(); }
     size_t pos() { return pos_; }
@@ -296,6 +297,9 @@ public:
     RecordBatchI(RecordBatchI&&) noexcept = default;
     RecordBatchI& operator=(RecordBatchI&&) noexcept = default;
     
+    int64_t get_base_offset() const { return base_offset_; }
+    int32_t get_batch_length() const { return batch_length_; }
+    
     void decode(Decoder& decoder, LogType log_type);
     void print_record_batch();
     const std::vector<std::shared_ptr<Record>>& get_records() const {return records_;};
@@ -364,6 +368,8 @@ public:
         }
         return recordbatchi_bytes;
     };
+
+    std::vector<std::vector<uint8_t>> get_recordbatchi_raw_bytes() { return record_batch_list_raw_;};
 private:
     int32_t max_wait_ms_;
     int32_t min_bytes_;
@@ -387,6 +393,7 @@ private:
     replica_state replicas_state_;
 
     std::vector<std::shared_ptr<RecordBatchI>> record_batch_list_;
+    std::vector<std::vector<uint8_t>> record_batch_list_raw_;
 };
 
 class ConfigFile {
