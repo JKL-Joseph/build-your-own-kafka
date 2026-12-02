@@ -626,7 +626,7 @@ std::shared_ptr<Value> Value::create_value(int8_t frame_version, int8_t type, De
             std::cout << "create PartitionRecord" << std::endl;
             return std::make_shared<PartitionRecord>(frame_version, type, decoder);
         default:
-            std::cout << "Unknown type: " << std::hex << type << std::endl;
+            std::cout << "Unknown type: " << (int)type << std::endl;
             return nullptr;
     }
 }
@@ -1184,7 +1184,7 @@ void FetchRequest::fill_recordbatch_from_partition_log(const std::string& path) 
         record_batch->decode(decoder);
         std::cout << "22222222222222222222222222222222222222" << std::endl;
         printf(">>>>>>>>>>>>>>>>>>>>> FETCH REQUEST PARTITION >>>>>>>>>>>>>>>>>>>>>>>\n");
-        // record_batch->print_record_batch();
+        record_batch->print_record_batch();
         printf("<<<<<<<<<<<<<<<<<<<<<\n");
         record_batch_list_.push_back(record_batch);
         std::cout << "3333333333333333333333333333333333" << std::endl;
