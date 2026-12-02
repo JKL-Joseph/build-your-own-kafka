@@ -545,7 +545,7 @@ uint32_t Decoder::zigzag_encode(int32_t n) {
 
 uint8_t Decoder::read_byte() {
     if (pos_ >= buffer_.size()) {
-        throw std::runtime_error_(
+        throw std::runtime_error(
             "Decoder: buffer overron: pos=" +
             std::to_string(pos_) + 
             ", buffer size=" + 
