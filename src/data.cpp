@@ -1220,6 +1220,8 @@ std::vector<uint8_t> FetchRequest::fetch_request_body_partitions(const MetadataM
         
         // 4.2.2.2.8 records (compact_string)
         // std::vector<uint8_t> record_body = partition_value_meta->get_response_data();
+        std::cout << "[" << __FILE__ << ":" << __LINE__ << "][INFO]: ";
+        std::cout << "record_batch_list_raw_ size: " << record_batch_list_raw_.size() << std::endl;
         std::vector<uint8_t> record_body = get_recordbatchi_raw_bytes()[0];
         std::vector<uint8_t> records_length = uint32_to_unsigned_varint((uint32_t)record_body.size()+1);
 
@@ -1245,7 +1247,10 @@ void FetchRequest::fill_recordbatch_from_partition_log(const std::string& path) 
         size_t end_pos = decoder.pos();
         size_t record_batch_size = end_pos - start_pos;
         std::vector<uint8_t> record_batch_bytes = decoder.get_raw_bytes(start_pos, record_batch_size);
+        std::cout << "record_batch_size: " << record_batch_size << std::endl;
+        std::cout << "record_batch_list_raw_ size: " << record_batch_list_raw_.size() << std::endl;
         record_batch_list_raw_.push_back(record_batch_bytes);
+        std::cout << "[after insert]: record_batch_list_raw_ size: " << record_batch_list_raw_.size() << std::endl;
         printf(">>>>>>>>>>>>>>>>>>>>> FETCH REQUEST PARTITION >>>>>>>>>>>>>>>>>>>>>>>\n");
         record_batch->print_record_batch();
         printf("<<<<<<<<<<<<<<<<<<<<<\n");
