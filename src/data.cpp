@@ -617,10 +617,13 @@ void Value::print_value() {
 std::shared_ptr<Value> Value::create_value(int8_t frame_version, int8_t type, Decoder& decoder) { 
     switch (type){
         case 0x0c:
+            std::cout << "create FeatureLevelRecord" << std::endl;
             return std::make_shared<FeatureLevelRecord>(frame_version, type, decoder);
         case 0x02:
+            std::cout << "create TopicRecord" << std::endl;
             return std::make_shared<TopicRecord>(frame_version, type, decoder);
         case 0x03:
+            std::cout << "create PartitionRecord" << std::endl;
             return std::make_shared<PartitionRecord>(frame_version, type, decoder);
         default:
             std::cout << "Unknown type: " << type << std::endl;
