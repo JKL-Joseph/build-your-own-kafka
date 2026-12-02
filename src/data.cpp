@@ -1176,7 +1176,7 @@ void FetchRequest::fill_recordbatch_from_partition_log(const std::string& path) 
     while (decoder.pos() < decoder.size()) {
         auto record_batch = std::make_shared<RecordBatchI>();
         record_batch->decode(decoder);
-        printf(">>>>>>>>>>>>>>>>>>>>>\n");
+        printf(">>>>>>>>>>>>>>>>>>>>> FETCH REQUEST PARTITION >>>>>>>>>>>>>>>>>>>>>>>\n");
         record_batch->print_record_batch();
         printf("<<<<<<<<<<<<<<<<<<<<<\n");
         record_batch_list_.push_back(record_batch);
