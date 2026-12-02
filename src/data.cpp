@@ -1239,7 +1239,8 @@ std::vector<uint8_t> FetchRequest::fetch_request_body_partitions(const MetadataM
 }
 
 void FetchRequest::fill_recordbatch_from_partition_log(const std::string& path) {
-    std::cout << "[INFO] Fill record batch from partition log: " << path << std::endl;
+    std::cout << "[" << __FILE__ << ":" << __LINE__ << "][INFO]: ";
+    std::cout << "Fill record batch from partition log: " << path << std::endl;
     Decoder decoder(read_file(path));
     while (decoder.pos() < decoder.size()) {
         auto record_batch = std::make_shared<RecordBatchI>();
