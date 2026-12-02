@@ -168,6 +168,7 @@ int main(int argc, char* argv[]) {
             std::string path2 = config.get_log_partition_path(topic_name[i]);
             // config.read_topic_partition(path2);
             fetch_request.fill_recordbatch_from_partition_log(path2);
+            std::cout << "444444444444444444444444444444444444" << std::endl;
         }
     }
 
