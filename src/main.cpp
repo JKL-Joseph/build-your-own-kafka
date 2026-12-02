@@ -129,7 +129,7 @@ int main(int argc, char* argv[]) {
     while (decoder.pos() < decoder.size()) {
         // std::cout << "pos: " << decoder.pos() << "buf_size: " << decoder.size() << std::endl;
         RecordBatchI record_batch;
-        record_batch.decode(decoder);
+        record_batch.decode(decoder, LogType::METADATA);
         
         // printf(">>>>>>>>>>>> RecordBatchI[%d] >>>>>>>>>>>>\n", cnt);
         // record_batch.print_record_batch();

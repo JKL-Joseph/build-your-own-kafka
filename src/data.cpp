@@ -592,6 +592,14 @@ std::array<uint8_t, 16> Decoder::read_uuid() {
     }
     return uuid;
 }
+
+std::vector<uint8_t> Decoder::read_bytes(uint32_t length) {
+    std::vector<uint8_t> bytes(length);
+    for (uint32_t i = 0; i < length; i++) {
+        bytes[i] = read_byte();
+    }
+    return bytes;
+}
 // <<<<<<<<<< Decoder End <<<<<<<<<<
 
 std::vector<uint8_t> read_file(const std::string& path) {
@@ -808,11 +816,15 @@ std::vector<uint8_t> PartitionRecord::get_response_data() {
 
     return response_data;
 }
+
+RawRecord::RawRecord(int32_t value_length, Decoder& decoder) {
+    raw_data_ = decoder.read_bytes(value_length);
+}
 // <<<<<<<<<< Value End <<<<<<<<<<
 
 
 // >>>>>>>>>> Record begin >>>>>>>>>>
-void Record::decode(Decoder& decoder) {
+void Record::decode(Decoder& decoder, LogType log_type) {
     length_ = decoder.read_signed_varint();
     attributes_ = decoder.read_int8();
     timestamp_delta_ = decoder.read_signed_varint();
@@ -821,9 +833,13 @@ void Record::decode(Decoder& decoder) {
     std::cout << "key_length_: " << key_length_ << std::endl;
     // TODO: key_ = decoder.read_bytes(key_length_);
     value_length_ = decoder.read_signed_varint();
-    int8_t value_frame_version = decoder.read_int8();
-    int8_t value_type = decoder.read_int8();
-    value_ = Value::create_value(value_frame_version, value_type, decoder);
+    if (log_type == LogType::METADATA) {
+        int8_t value_frame_version = decoder.read_int8();
+        int8_t value_type = decoder.read_int8();
+        value_ = Value::create_value(value_frame_version, value_type, decoder);
+    } else if (log_type == LogType::TOPIC_RAW_DATA) {
+        value_ = std::make_shared<RawRecord>(value_length_, decoder);
+    }
     headers_array_count_ = decoder.read_signed_varint();
 }
 
@@ -846,7 +862,7 @@ void Record::print_record() {
 
 
 // >>>>>>>>>> RecordBatchI  >>>>>>>>>>
-void RecordBatchI::decode(Decoder& decoder) {
+void RecordBatchI::decode(Decoder& decoder, LogType log_type) {
     base_offset_ = decoder.read_int64();
     batch_length_ = decoder.read_int32();
     partition_leader_epoch_ = decoder.read_int32();
@@ -862,7 +878,7 @@ void RecordBatchI::decode(Decoder& decoder) {
     records_length_ = decoder.read_int32();
     for (int i = 0; i < records_length_; i++) {
         auto record = std::make_unique<Record>();
-        record->decode(decoder);
+        record->decode(decoder, log_type);
         records_.push_back(std::move(record));
     }
 }
@@ -1181,7 +1197,7 @@ void FetchRequest::fill_recordbatch_from_partition_log(const std::string& path) 
     std::cout << "111111111111111111111111111111111" << std::endl;
     while (decoder.pos() < decoder.size()) {
         auto record_batch = std::make_shared<RecordBatchI>();
-        record_batch->decode(decoder);
+        record_batch->decode(decoder, LogType::TOPIC_RAW_DATA);
         std::cout << "22222222222222222222222222222222222222" << std::endl;
         printf(">>>>>>>>>>>>>>>>>>>>> FETCH REQUEST PARTITION >>>>>>>>>>>>>>>>>>>>>>>\n");
         record_batch->print_record_batch();

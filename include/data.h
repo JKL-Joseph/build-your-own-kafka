@@ -19,6 +19,13 @@ struct DescrTopicPartitionReq {
     std::vector<std::string> topic_names;
 };
 
+typedef enum class LogType {
+    METADATA = 0,
+    TOPIC_RAW_DATA = 1,
+    Unknown
+} LogType;
+
+
 // struct Record {
 //     std::string key;
 //     std::string value;
@@ -131,7 +138,7 @@ public:
     uint32_t zigzag_encode(int32_t val);
     std::string read_compact_string(uint32_t length);
     std::array<uint8_t, 16> read_uuid();
-
+    std::vector<uint8_t> read_bytes(uint32_t length);
 public:
     size_t size() { return buffer_.size(); }
     size_t pos() { return pos_; }
@@ -239,12 +246,22 @@ private: // type = 0x03
     uint32_t tagged_field_cnt_; // unsigned varint 
 };
 
+class RawRecord : public Value {
+public:
+    RawRecord(int32_t value_length, Decoder& decoder);
+    ~RawRecord() override = default;
+
+    void decode(Decoder& decoder) override;
+    void print_value() override;
+private:
+    std::vector<uint8_t> raw_data_;
+};
 
 class  Record {
 public: 
     Record() {};
     ~Record() = default;
-    void decode(Decoder& decoder);
+    void decode(Decoder& decoder, LogType);
     void print_record();
     const std::shared_ptr<Value>& get_value() const { return value_;};
 private:
@@ -273,7 +290,7 @@ public:
     RecordBatchI(RecordBatchI&&) noexcept = default;
     RecordBatchI& operator=(RecordBatchI&&) noexcept = default;
     
-    void decode(Decoder& decoder);
+    void decode(Decoder& decoder, LogType log_type);
     void print_record_batch();
     const std::vector<std::shared_ptr<Record>>& get_records() const {return records_;};
 private:
