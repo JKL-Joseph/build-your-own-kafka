@@ -331,6 +331,7 @@ public:
     std::vector<uint8_t> build_fetch_response_body(const MetadataManager&);
     std::vector<uint8_t> fetch_request_body_partitions(const MetadataManager&, const std::shared_ptr<topics>& topic);
     std::vector<std::string> get_topic_name_by_uuid(const MetadataManager&);
+    void fill_recordbatch_from_partition_log(const std::string& path);
 private:
     int32_t max_wait_ms_;
     int32_t min_bytes_;
@@ -352,6 +353,8 @@ private:
 
     // replica_state<tag: 1>: replica_id replica_epoch
     replica_state replicas_state_;
+
+    std::vector<std::shared_ptr<RecordBatchI>> record_batch_list_;
 };
 
 class ConfigFile {

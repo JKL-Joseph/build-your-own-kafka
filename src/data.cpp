@@ -1170,7 +1170,18 @@ std::vector<uint8_t> FetchRequest::fetch_request_body_partitions(const MetadataM
     return partitions_response;
 }
 
+void FetchRequest::fill_recordbatch_from_partition_log(const std::string& path) {
+    Decoder decoder(read_file(path));
 
+    while (decoder.pos() < decoder.size()) {
+        auto record_batch = std::make_shared<RecordBatchI>();
+        record_batch->decode(decoder);
+        printf(">>>>>>>>>>>>>>>>>>>>>\n");
+        record_batch->print_record_batch();
+        printf("<<<<<<<<<<<<<<<<<<<<<\n");
+        record_batch_list_.push_back(record_batch);
+    }
+}
 void ConfigFile::fill_log_root_path() {
     std::ifstream file(config_path_);
     if (!file.is_open()) {
