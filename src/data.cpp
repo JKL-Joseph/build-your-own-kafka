@@ -1180,7 +1180,12 @@ std::vector<uint8_t> FetchRequest::fetch_request_body_partitions(const MetadataM
         // 4.2.2.2.8 records (compact_string)
         // std::vector<uint8_t> record_body = partition_value_meta->get_response_data();
         std::vector<uint8_t> records_length = uint32_to_unsigned_varint((uint32_t)(1));
-        // partition_response_body.insert(partition_response_body.end(), records_length.begin(), records_length.end());
+        auto record = record_batch_list_[0]->get_records()[0];
+        auto value = std::dynamic_pointer_cast<RawRecord>(record->get_value());
+        std::vector<uint8_t> record_body = value->get_raw_data();
+
+        partition_response_body.insert(partition_response_body.end(), records_length.begin(), records_length.end());
+        partition_response_body.insert(partition_response_body.end(), record_body.begin(), record_body.end());
         // partition_response_body.insert(partition_response_body.end(), record_body.begin(), record_body.end());
         // 4.2.2.2.9 diverging_epoch<tag: 0>
         append_big_endian<uint8_t>(partition_response_body, 0);
@@ -1194,16 +1199,13 @@ std::vector<uint8_t> FetchRequest::fetch_request_body_partitions(const MetadataM
 
 void FetchRequest::fill_recordbatch_from_partition_log(const std::string& path) {
     Decoder decoder(read_file(path));
-    std::cout << "111111111111111111111111111111111" << std::endl;
     while (decoder.pos() < decoder.size()) {
         auto record_batch = std::make_shared<RecordBatchI>();
         record_batch->decode(decoder, LogType::TOPIC_RAW_DATA);
-        std::cout << "22222222222222222222222222222222222222" << std::endl;
         printf(">>>>>>>>>>>>>>>>>>>>> FETCH REQUEST PARTITION >>>>>>>>>>>>>>>>>>>>>>>\n");
         record_batch->print_record_batch();
         printf("<<<<<<<<<<<<<<<<<<<<<\n");
         record_batch_list_.push_back(record_batch);
-        std::cout << "3333333333333333333333333333333333" << std::endl;
     }
 }
 void ConfigFile::fill_log_root_path() {

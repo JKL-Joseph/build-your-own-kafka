@@ -159,7 +159,6 @@ int main(int argc, char* argv[]) {
         FetchRequest fetch_request;
         fetch_request.parse(client_fd);
         fetch_request.print();
-        response_body = fetch_request.build_fetch_response_body(metadata_manager);
         std::vector<std::string> topic_name = fetch_request.get_topic_name_by_uuid(metadata_manager);
         for (size_t i = 0; i < topic_name.size(); i++) {
             std::string path1 = config.get_log_partition_metadata_path(topic_name[i]);
@@ -168,8 +167,10 @@ int main(int argc, char* argv[]) {
             std::string path2 = config.get_log_partition_path(topic_name[i]);
             // config.read_topic_partition(path2);
             fetch_request.fill_recordbatch_from_partition_log(path2);
-            std::cout << "444444444444444444444444444444444444" << std::endl;
         }
+
+        response_body = fetch_request.build_fetch_response_body(metadata_manager);
+
     }
 
     // build the response

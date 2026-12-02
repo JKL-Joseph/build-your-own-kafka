@@ -253,6 +253,7 @@ public:
 
     void decode(Decoder& decoder) override {};
     void print_value() override {};
+    std::vector<uint8_t> get_raw_data() {return raw_data_;};
 private:
     std::vector<uint8_t> raw_data_;
 };
