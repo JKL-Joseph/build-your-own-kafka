@@ -164,6 +164,7 @@ public:
     void set_type(int8_t type) { type_ = type; }
 
     virtual void print_value() = 0;
+    virtual std::vector<uint8_t> get_value_bytes() = 0;
     static std::shared_ptr<Value> create_value(int8_t frame_version, int8_t type, Decoder& decoder);
 private:
     int8_t frame_version_;
@@ -177,6 +178,7 @@ public:
 
     void decode(Decoder& decoder) override;
     void print_value() override;
+    std::vector<uint8_t> get_value_bytes() override {};
 private: // type = 0x0c
     int8_t version_;
     uint32_t name_length_;
@@ -192,6 +194,7 @@ public:
 
     void decode(Decoder& decoder) override;
     void print_value() override;
+    std::vector<uint8_t> get_value_bytes() override {};
     std::string get_topic_name() {return topic_name_;};
     std::array<uint8_t, 16> get_topic_uuid() {return topic_uuid_;};
 private: // type = 0x02
@@ -209,7 +212,7 @@ public:
 
     void decode(Decoder& decoder) override;
     void print_value() override;
-
+    std::vector<uint8_t> get_value_bytes() override;
     std::array<uint8_t, 16> get_topic_uuid() {return topic_uuid_;};
     int32_t get_partition_id() {return partition_id_;};
     int32_t get_leader_id() {return leader_;};
@@ -253,6 +256,7 @@ public:
 
     void decode(Decoder& decoder) override {};
     void print_value() override {};
+    std::vector<uint8_t> get_value_bytes() override {return raw_data_;};
     std::vector<uint8_t> get_raw_data() {return raw_data_;};
 private:
     std::vector<uint8_t> raw_data_;
@@ -265,6 +269,7 @@ public:
     void decode(Decoder& decoder, LogType);
     void print_record();
     const std::shared_ptr<Value>& get_value() const { return value_;};
+    std::vector<uint8_t> get_record_bytes();
 private:
     int32_t length_;
     int8_t attributes_;
@@ -294,6 +299,7 @@ public:
     void decode(Decoder& decoder, LogType log_type);
     void print_record_batch();
     const std::vector<std::shared_ptr<Record>>& get_records() const {return records_;};
+    std::vector<uint8_t> get_recordbatchi_bytes();
 private:
     int64_t base_offset_;
     int32_t batch_length_;
@@ -350,6 +356,14 @@ public:
     std::vector<uint8_t> fetch_request_body_partitions(const MetadataManager&, const std::shared_ptr<topics>& topic);
     std::vector<std::string> get_topic_name_by_uuid(const MetadataManager&);
     void fill_recordbatch_from_partition_log(const std::string& path);
+    std::vector<uint8_t> get_recordbatchi_bytes() {
+        std::vector<uint8_t> recordbatchi_bytes;
+        for (auto& record_batch : record_batch_list_) {
+            auto recordbatchi_bytes_temp = record_batch->get_recordbatchi_bytes();
+            recordbatchi_bytes.insert(recordbatchi_bytes.end(), recordbatchi_bytes_temp.begin(), recordbatchi_bytes_temp.end());
+        }
+        return recordbatchi_bytes;
+    };
 private:
     int32_t max_wait_ms_;
     int32_t min_bytes_;

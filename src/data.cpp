@@ -857,6 +857,23 @@ void Record::print_record() {
     std::cout << "headers array count: " << headers_array_count_ << std::endl;
     // std::cout << "<<<<<<<< Record: <<<<<<<<" << std::endl;
 }
+
+std::vector<uint8_t> Record::get_record_bytes() {
+    std::vector<uint8_t> response_data;
+    append_big_endian<int32_t>(response_data, length_);
+    append_big_endian<int8_t>(response_data, attributes_);
+    append_big_endian<int32_t>(response_data, timestamp_delta_);
+    append_big_endian<int32_t>(response_data, offset_delta_);
+    append_big_endian<int32_t>(response_data, key_length_);
+    response_data.insert(response_data.end(), keys_.begin(), keys_.end());
+    append_big_endian<int32_t>(response_data, value_length_);
+    if (value_) {
+        auto value_response = value_->get_value_bytes();
+        response_data.insert(response_data.end(), value_response.begin(), value_response.end());
+    }
+    append_big_endian<int32_t>(response_data, headers_array_count_);
+    return response_data;
+}
 // <<<<<<<<<< Record End <<<<<<<<<<
 
 
@@ -908,6 +925,30 @@ void RecordBatchI::print_record_batch() {
     }
 
     // std::cout << "<<<<<<<<<<<< RecordBatchI <<<<<<<<<<<<" << std::endl;
+}
+
+std::vector<uint8_t> RecordBatchI::get_recordbatchi_bytes() {
+    std::vector<uint8_t> response_data;
+    append_big_endian<int64_t>(response_data, base_offset_);
+    append_big_endian<int32_t>(response_data, batch_length_);
+    append_big_endian<int32_t>(response_data, partition_leader_epoch_);
+    append_big_endian<int8_t>(response_data, magic_byte_);
+    append_big_endian<int32_t>(response_data, crc_);
+    append_big_endian<int16_t>(response_data, attributes_);
+    append_big_endian<int32_t>(response_data, last_offset_delta_);
+    append_big_endian<int64_t>(response_data, base_timestamp_);
+    append_big_endian<int64_t>(response_data, max_timestamp_);
+    append_big_endian<int64_t>(response_data, producer_id_);
+    append_big_endian<int16_t>(response_data, producer_epoch_);
+    append_big_endian<int32_t>(response_data, base_sequence_);
+    append_big_endian<int32_t>(response_data, records_length_);
+
+    for (auto& record : records_) {
+        auto record_response = record->get_record_bytes();
+        response_data.insert(response_data.end(), record_response.begin(), record_response.end());
+    }
+
+    return response_data;
 }
 // <<<<<<<<<< RecordBatchI  <<<<<<<<<<
 
@@ -1179,10 +1220,8 @@ std::vector<uint8_t> FetchRequest::fetch_request_body_partitions(const MetadataM
         
         // 4.2.2.2.8 records (compact_string)
         // std::vector<uint8_t> record_body = partition_value_meta->get_response_data();
-        std::vector<uint8_t> records_length = uint32_to_unsigned_varint((uint32_t)(1));
-        auto record = record_batch_list_[0]->get_records()[0];
-        auto value = std::dynamic_pointer_cast<RawRecord>(record->get_value());
-        std::vector<uint8_t> record_body = value->get_raw_data();
+        std::vector<uint8_t> record_body = get_recordbatchi_bytes();
+        std::vector<uint8_t> records_length = uint32_to_unsigned_varint((uint32_t)record_body.size());
 
         partition_response_body.insert(partition_response_body.end(), records_length.begin(), records_length.end());
         partition_response_body.insert(partition_response_body.end(), record_body.begin(), record_body.end());
