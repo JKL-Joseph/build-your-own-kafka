@@ -626,7 +626,7 @@ std::shared_ptr<Value> Value::create_value(int8_t frame_version, int8_t type, De
             std::cout << "create PartitionRecord" << std::endl;
             return std::make_shared<PartitionRecord>(frame_version, type, decoder);
         default:
-            std::cout << "Unknown type: " << type << std::endl;
+            std::cout << "Unknown type: " << std::hex << type << std::endl;
             return nullptr;
     }
 }
