@@ -13,7 +13,7 @@
 #include <iostream>
 #include <fstream>
 
-#define LOG_LOCATION std::cout << "[LOG] " << "[" << __FILE__ << ":" << __LINE__  << "] ";
+#define LOG_LOCATION std::cout << "[LOG] " << "[" << __FILE__ << ":" << __LINE__  << "] "
 
 class MetadataManager;
 class FetchRequest;
