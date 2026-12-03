@@ -15,6 +15,7 @@
 #include "../include/metadata_manager.h"
 #include <filesystem>
 #include <fstream>
+#include "../include/produce_api.h"
 int main(int argc, char* argv[]) {
     // Disable output buffering
     std::cout << std::unitbuf;
@@ -101,20 +102,29 @@ int main(int argc, char* argv[]) {
     std::vector<uint8_t> client_id;
     std::array<uint8_t, 1> header_tag_buffer;
     // 
+    
     recv_all(client_fd, message_size_received.data(), message_size_received.size());
+    int32_t message_size_parsed = read_big_endian<int32_t>(message_size_received.data());
+    std::cout << "message_parsed_size: " << message_size_parsed << std::endl;
     recv_all(client_fd, request_api_key_received.data(), request_api_key_received.size());
+    message_size_parsed -= request_api_key_received.size();
     recv_all(client_fd, request_api_api_version_received.data(), request_api_api_version_received.size());
+    message_size_parsed -= request_api_api_version_received.size();
     recv_all(client_fd, correlation_id_received.data(), correlation_id_received.size());
+    message_size_parsed -= correlation_id_received.size();
     recv_all(client_fd, client_id_len_reccvived.data(), client_id_len_reccvived.size());
+    message_size_parsed -= client_id_len_reccvived.size();
     int16_t client_id_length = (static_cast<uint16_t>(client_id_len_reccvived[0]) << 8) | static_cast<uint16_t>(client_id_len_reccvived[1]);
     int16_t request_version = (static_cast<uint16_t>(request_api_api_version_received[0]) << 8) | static_cast<uint16_t>(request_api_api_version_received[1]);
     std::cout << "received api version: " << request_version << std::endl;
     if (client_id_length > 0) {
         client_id.resize(client_id_length);
         recv_all(client_fd, client_id.data(), client_id.size());
+        message_size_parsed -= client_id.size();
         std::cout << "client_id: " << std::string(client_id.begin(), client_id.end()) << std::endl;
     }
     recv_all(client_fd, header_tag_buffer.data(), header_tag_buffer.size());
+    message_size_parsed -= header_tag_buffer.size();
     int16_t api_key = (((uint16_t)request_api_key_received[0]) << 8 | (uint16_t)request_api_key_received[1]);
     std::cout << "api_key: " << api_key << std::endl;
 
@@ -172,8 +182,8 @@ int main(int argc, char* argv[]) {
         }
         response_body = fetch_request.build_fetch_response_body(metadata_manager);
     } else if (api_key == 0) { // Produce API
-        std::vector<uint8_t> produce_response_body;
-        
+        Produce::ProduceApi produce_api;
+        produce_api.parse_produce_request(client_fd, message_size_parsed);
     }
 
     // build the response

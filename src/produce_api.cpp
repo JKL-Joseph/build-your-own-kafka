@@ -1,4 +1,29 @@
 #include "../include/produce_api.h"
+using namespace Produce;
+
+void ProduceApi::parse_produce_request(int client_fd, int32_t message_size) {
+    int32_t bytes_parsed = 0;
+    std::array<uint8_t, 2> buffer_2B;
+    std::array<uint8_t, 4> buffer_4B;
+
+    auto request_body = std::make_shared<ProduceRequestBody>();
+    // 1 transactional_id
+    request_body->transactional_id_ = read_compact_string(client_fd);
+    bytes_parsed += uint32_to_unsigned_varint(request_body->transactional_id_.size() + 1).size() + request_body->transactional_id_.size();
+    // 2 required_acks
+    recv_all(client_fd, buffer_2B.data(), buffer_2B.size());
+    request_body->required_acks_ = read_big_endian<int16_t>(buffer_2B.data());
+    bytes_parsed += buffer_2B.size();
+    // 3 timeout_ms
+    recv_all(client_fd, buffer_4B.data(), buffer_4B.size());
+    request_body->timeout_ms_ = read_big_endian<int32_t>(buffer_4B.data());
+    bytes_parsed += buffer_4B.size();
+
+
+    std::cout << "transactional_id: " << request_body->transactional_id_ << std::endl;
+    std::cout << "required_acks: " << request_body->required_acks_ << std::endl;
+    std::cout << "timeout_ms: " << request_body->timeout_ms_ << std::endl;
+}
 
 std::vector<uint8_t> ProduceApi::build_produce_response_body() {
 
