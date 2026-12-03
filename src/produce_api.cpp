@@ -9,13 +9,16 @@ void ProduceApi::parse_produce_request(int client_fd, int32_t message_size) {
 
     auto request_body = std::make_shared<ProduceRequestBody>();
     // 1 transactional_id
+    LOG_LOCATION << "Parsing transactional_id" << std::endl;
     request_body->transactional_id_ = read_compact_string(client_fd);
     bytes_parsed += uint32_to_unsigned_varint(request_body->transactional_id_.size() + 1).size() + request_body->transactional_id_.size();
     // 2 required_acks
+    LOG_LOCATION << "Parsing required_acks" << std::endl;
     recv_all(client_fd, buffer_2B.data(), buffer_2B.size());
     request_body->required_acks_ = read_big_endian<int16_t>(buffer_2B.data());
     bytes_parsed += buffer_2B.size();
     // 3 timeout_ms
+    LOG_LOCATION << "Parsing timeout_ms" << std::endl;
     recv_all(client_fd, buffer_4B.data(), buffer_4B.size());
     request_body->timeout_ms_ = read_big_endian<int32_t>(buffer_4B.data());
     bytes_parsed += buffer_4B.size();
