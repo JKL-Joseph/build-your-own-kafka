@@ -252,7 +252,7 @@ std::vector<uint8_t> build_api_version_res_body(int16_t error_code) {
     append_big_endian<int16_t>(api_versions_response_body, error_code);
     // 3.2 api keys: api_keys array length
     std::vector<uint8_t> api_keys;
-    append_big_endian<uint8_t>(api_keys, (uint8_t)4); // api_keys array length
+    append_big_endian<uint8_t>(api_keys, (uint8_t)5); // api_keys array length
 
     append_big_endian<int16_t>(api_keys, (int16_t)(1)); // api_key = 1 Fetch
     append_big_endian<int16_t>(api_keys, (int16_t)0);      // min_version
