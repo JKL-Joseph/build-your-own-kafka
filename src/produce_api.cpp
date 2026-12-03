@@ -30,7 +30,6 @@ void ProduceApi::parse_produce_request(int client_fd, int32_t message_size) {
     bytes_parsed += buffer_4B.size();
 
 
-    LOG_LOCATION << "transactional_id: " << request_body->transactional_id_ << std::endl;
     LOG_LOCATION << "required_acks: " << request_body->required_acks_ << std::endl;
     LOG_LOCATION << "timeout_ms: " << request_body->timeout_ms_ << std::endl;
 }
