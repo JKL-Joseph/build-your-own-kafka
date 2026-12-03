@@ -269,6 +269,11 @@ std::vector<uint8_t> build_api_version_res_body(int16_t error_code) {
     append_big_endian<int16_t>(api_keys, (int16_t)4);      // max_version
     append_big_endian<uint8_t>(api_keys, (uint8_t)0);      // tag_buffer
 
+    append_big_endian<int16_t>(api_keys, (int16_t)(0)); // api_key = 0 Produce API
+    append_big_endian<int16_t>(api_keys, (int16_t)0);      // min_version
+    append_big_endian<int16_t>(api_keys, (int16_t)11);      // max_version
+    append_big_endian<uint8_t>(api_keys, (uint8_t)0);      // tag_buffer
+
     api_versions_response_body.insert(api_versions_response_body.end(),
                                       api_keys.begin(), api_keys.end());
     // 4 throttle_time_ms

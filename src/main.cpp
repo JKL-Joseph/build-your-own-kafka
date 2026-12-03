@@ -164,16 +164,16 @@ int main(int argc, char* argv[]) {
             for (size_t i = 0; i < topic_name.size(); i++) {
                 std::string path1 = config.get_log_partition_metadata_path(topic_name[i]);
                 config.read_topic_partition(path1);
-            
+
                 std::string path2 = config.get_log_partition_path(topic_name[i]);
                 // config.read_topic_partition(path2);
                 fetch_request.fill_recordbatch_from_partition_log(path2);
             }
         }
-        
-
         response_body = fetch_request.build_fetch_response_body(metadata_manager);
-
+    } else if (api_key == 0) { // Produce API
+        std::vector<uint8_t> produce_response_body;
+        
     }
 
     // build the response
