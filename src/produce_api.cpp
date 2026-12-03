@@ -19,21 +19,73 @@ void ProduceApi::parse_produce_request(int client_fd, int32_t message_size) {
     }
     
     // 2 required_acks
-    LOG_LOCATION << "Parsing required_acks" << std::endl;
     recv_all(client_fd, buffer_2B.data(), buffer_2B.size());
     request_body->required_acks_ = read_big_endian<int16_t>(buffer_2B.data());
     bytes_parsed += buffer_2B.size();
     // 3 timeout_ms
-    LOG_LOCATION << "Parsing timeout_ms" << std::endl;
     recv_all(client_fd, buffer_4B.data(), buffer_4B.size());
     request_body->timeout_ms_ = read_big_endian<int32_t>(buffer_4B.data());
     bytes_parsed += buffer_4B.size();
 
+    // 4 topics_array
+    TopicsArray topics_array;
+    // 4.1 topics_array_length
+    uint32_t topics_array_length = read_unsigned_varint(client_fd) - 1;
+    bytes_parsed += uint32_to_unsigned_varint(topics_array_length + 1).size();
+    topics_array.topics_array_length_ = topics_array_length;
+    // 4.2 topics
+    LOG_LOCATION << "topics_array_length: " << topics_array_length << std::endl;
+    for (uint32_t i = 0; i < topics_array_length; i++) {
+        Topic topic;
+        // 4.2.1 topic_name
+        topic.topic_name_ = read_compact_string(client_fd);
+        bytes_parsed += uint32_to_unsigned_varint(topic.topic_name_.size() + 1).size() + topic.topic_name_.size();
+        LOG_LOCATION << "topic_name: " << topic.topic_name_ << std::endl;
+        
+        // 4.2.2 partitions_array
+        std::vector<Partition> partitions_array;
+        // 4.2.2.1 partitions_array_length
+        uint32_t partitions_array_length = read_unsigned_varint(client_fd) - 1;
+        bytes_parsed += uint32_to_unsigned_varint(partitions_array_length + 1).size();
+        // 4.2.2.2 partitions
+        for (uint32_t j = 0; j < partitions_array_length; j++) {
+            Partition partition;
+            // 4.2.2.2.1 partition_id
+            recv_all(client_fd, buffer_4B.data(), buffer_4B.size());
+            partition.partition_id_ = read_big_endian<int32_t>(buffer_4B.data());
+            bytes_parsed += buffer_4B.size();
+            // 4.2.2.2.2 record_batches_array
+            uint32_t record_batches_array_length = read_unsigned_varint(client_fd) - 1;
+            bytes_parsed += uint32_to_unsigned_varint(record_batches_array_length + 1).size();
+            partition.record_batches_array_raw_data_.resize(record_batches_array_length);
+            recv_all(client_fd, partition.record_batches_array_raw_data_.data(), record_batches_array_length);
+            bytes_parsed += record_batches_array_length;
+            // 4.2.2.2.3 tag_buffer
+            uint8_t tag_buffer;
+            recv_all(client_fd, &tag_buffer, sizeof(tag_buffer));
+            bytes_parsed += sizeof(tag_buffer);
+            partition.tag_buffer_ = tag_buffer;
+        }
+        // 4.2.3 tag_buffer
+        uint8_t tag_buffer;
+        recv_all(client_fd, &tag_buffer, sizeof(tag_buffer));
+        bytes_parsed += sizeof(tag_buffer);
+        topic.tag_buffer_ = tag_buffer;
 
-    LOG_LOCATION << "required_acks: " << request_body->required_acks_ << std::endl;
-    LOG_LOCATION << "timeout_ms: " << request_body->timeout_ms_ << std::endl;
+        topics_array.topics_.push_back(topic);
+    }
+    request_body->topics_array_ = topics_array;
+
+    // 5 tag_buffer
+    uint8_t tag_buffer;
+    recv_all(client_fd, &tag_buffer, sizeof(tag_buffer));
+    bytes_parsed += sizeof(tag_buffer);
+    request_body->tag_buffer_ = tag_buffer;
+
+    LOG_LOCATION << "Parsed Produce request, bytes_parsed: " << bytes_parsed << "/" << message_size << std::endl;
+    produce_request_body_.push_back(request_body);
 }
 
 std::vector<uint8_t> ProduceApi::build_produce_response_body() {
 
-}
+};

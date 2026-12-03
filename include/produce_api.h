@@ -22,7 +22,7 @@ public:
     
     void decode(Decoder& decoder, LogType log_type);
     void print_record_batch();
-    const std::vector<Record>& get_records() const {return records_;};
+    const std::vector<Record>& get_records() const { return records_; };
     std::vector<uint8_t> get_recordbatchi_bytes();
 private:
     int64_t base_offset_;
@@ -44,18 +44,26 @@ private:
 
 struct TopicsArray{
     uint32_t topics_array_length_;
-    std::vector<struct Topic> topics_;
+    std::vector<Topic> topics_;
 };
 
 struct Topic {
     std::string topic_name_;
-    std::vector<struct Partition> partitions_array_;
+    std::vector<Partition> partitions_array_;
     uint8_t tag_buffer_;
 };
 
-struct Partition {
+class Partition {
+public:
+    Partition() = default;
+    ~Partition() = default;
+
+public:
     int32_t partition_id_;
+
+    std::vector<uint8_t> record_batches_array_raw_data_;
     std::vector<RecordBatchProduce> record_batches_array_;
+    
     uint8_t tag_buffer_;
 };
 
@@ -64,7 +72,7 @@ struct ProduceRequestBody{
     std::optional<std::string> transactional_id_;
     int16_t required_acks_;
     int32_t timeout_ms_;
-    std::vector<struct TopicsArray> topics_array_;
+    TopicsArray topics_array_;
     uint8_t tag_buffer_;
 };
 
