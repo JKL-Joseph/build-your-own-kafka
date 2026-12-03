@@ -2,6 +2,7 @@
 using namespace Produce;
 
 void ProduceApi::parse_produce_request(int client_fd, int32_t message_size) {
+    LOG_LOCATION << "Parsing Produce request" << std::endl;
     int32_t bytes_parsed = 0;
     std::array<uint8_t, 2> buffer_2B;
     std::array<uint8_t, 4> buffer_4B;
