@@ -331,6 +331,7 @@ public:
     void print();
     void print_topics_();
     void print_forgotten_topics_();
+    size_t get_topics_size() { return topics_.size(); }
 private:
 struct partition {
         int32_t partition;

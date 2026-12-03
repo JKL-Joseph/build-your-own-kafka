@@ -1222,9 +1222,15 @@ std::vector<uint8_t> FetchRequest::fetch_request_body_partitions(const MetadataM
         // std::vector<uint8_t> record_body = partition_value_meta->get_response_data();
         std::cout << "[" << __FILE__ << ":" << __LINE__ << "][INFO]: ";
         std::cout << "record_batch_list_raw_ size: " << record_batch_list_raw_.size() << std::endl;
-        std::vector<uint8_t> record_body = get_recordbatchi_raw_bytes()[0];
-        std::vector<uint8_t> records_length = uint32_to_unsigned_varint((uint32_t)record_body.size()+1);
-
+        std::vector<uint8_t> record_body;
+        std::vector<uint8_t> records_length;
+        if (record_batch_list_raw_.empty()) {
+            record_body = {};
+            records_length = uint32_to_unsigned_varint((uint32_t)1);
+        } else {
+            record_body = get_recordbatchi_raw_bytes()[0];
+            records_length = uint32_to_unsigned_varint((uint32_t)record_body.size()+1);
+        }
         partition_response_body.insert(partition_response_body.end(), records_length.begin(), records_length.end());
         partition_response_body.insert(partition_response_body.end(), record_body.begin(), record_body.end());
         // partition_response_body.insert(partition_response_body.end(), record_body.begin(), record_body.end());
