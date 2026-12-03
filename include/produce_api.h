@@ -41,18 +41,6 @@ private:
     std::vector<Record> records_;
 };
 
-
-struct TopicsArray{
-    uint32_t topics_array_length_;
-    std::vector<Topic> topics_;
-};
-
-struct Topic {
-    std::string topic_name_;
-    std::vector<Partition> partitions_array_;
-    uint8_t tag_buffer_;
-};
-
 class Partition {
 public:
     Partition() = default;
@@ -65,6 +53,17 @@ public:
     std::vector<RecordBatchProduce> record_batches_array_;
     
     uint8_t tag_buffer_;
+};
+
+struct Topic {
+    std::string topic_name_;
+    std::vector<Partition> partitions_array_;
+    uint8_t tag_buffer_;
+};
+
+struct TopicsArray{
+    uint32_t topics_array_length_;
+    std::vector<Topic> topics_;
 };
 
 
