@@ -1228,7 +1228,9 @@ std::vector<uint8_t> FetchRequest::fetch_request_body_partitions(const MetadataM
             record_body = {};
             records_length = uint32_to_unsigned_varint((uint32_t)1);
         } else {
-            record_body = get_recordbatchi_raw_bytes()[0];
+            for (auto val : record_batch_list_raw_) {
+                record_body.insert(record_body.end(), val.begin(), val.end());
+            }
             records_length = uint32_to_unsigned_varint((uint32_t)record_body.size()+1);
         }
         partition_response_body.insert(partition_response_body.end(), records_length.begin(), records_length.end());
