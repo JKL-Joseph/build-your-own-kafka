@@ -61,7 +61,7 @@ struct Partition {
 
 
 struct ProduceRequestBody{
-    std::string transactional_id_;
+    std::optional<std::string> transactional_id_;
     int16_t required_acks_;
     int32_t timeout_ms_;
     std::vector<struct TopicsArray> topics_array_;

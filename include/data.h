@@ -12,7 +12,7 @@
 #include <cstdint>
 #include <iostream>
 #include <fstream>
-
+#include <optional>
 #define LOG_LOCATION std::cout << "[LOG] " << "[" << __FILE__ << ":" << __LINE__  << "] "
 
 class MetadataManager;
@@ -101,6 +101,7 @@ void append_big_endian(std::vector<uint8_t>& data, T value) {
 uint32_t read_unsigned_varint(int client_fd);
 std::string read_compact_string(int client_fd);
 std::vector<uint8_t> uint32_to_unsigned_varint(uint32_t value);
+std::optional<std::string> read_compact_nullable_string(int client_fd);
 
 // Request: api version 
 std::vector<uint8_t> build_api_version_res_body(int16_t error_code);

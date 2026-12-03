@@ -10,8 +10,14 @@ void ProduceApi::parse_produce_request(int client_fd, int32_t message_size) {
     auto request_body = std::make_shared<ProduceRequestBody>();
     // 1 transactional_id
     LOG_LOCATION << "Parsing transactional_id" << std::endl;
-    request_body->transactional_id_ = read_compact_string(client_fd);
-    bytes_parsed += uint32_to_unsigned_varint(request_body->transactional_id_.size() + 1).size() + request_body->transactional_id_.size();
+    request_body->transactional_id_ = read_compact_nullable_string(client_fd);
+    if (request_body->transactional_id_.has_value()) {
+        bytes_parsed += uint32_to_unsigned_varint(request_body->transactional_id_.value().size() + 1).size() + request_body->transactional_id_.value().size();
+        LOG_LOCATION << "transactional_id: " << request_body->transactional_id_.value() << std::endl;
+    } else {
+        LOG_LOCATION << "transactional_id: null" << std::endl;
+    }
+    
     // 2 required_acks
     LOG_LOCATION << "Parsing required_acks" << std::endl;
     recv_all(client_fd, buffer_2B.data(), buffer_2B.size());

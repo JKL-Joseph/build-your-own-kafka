@@ -91,6 +91,24 @@ std::string read_compact_string(int client_fd) {
     return str;
 }
 
+std::optional<std::string> read_compact_nullable_string(int client_fd) {
+    uint32_t len = read_unsigned_varint(client_fd);
+    if (len == 0) {
+        return std::nullopt; // Return an empty optional for null string
+    }
+    len -= 1; // Adjust length for the null terminator
+    std::string str(len, '\0');
+    std::array<uint8_t, 1> buffer;
+    str.resize(len);
+    for (uint32_t i = 0; i < len; i++) {
+        recv_all(client_fd, buffer.data(), buffer.size());
+        str[i] = buffer[0];
+    }
+    if (!str.empty() && str.back() == '\0') {
+        str.pop_back();
+    }
+    return str;
+}
 std::vector<uint8_t> uint32_to_unsigned_varint(uint32_t value) {
     std::vector<uint8_t> bytes;
     do {
