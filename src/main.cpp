@@ -182,6 +182,7 @@ int main(int argc, char* argv[]) {
         }
         response_body = fetch_request.build_fetch_response_body(metadata_manager);
     } else if (api_key == 0) { // Produce API
+        LOG_LOCATION << "Received Produce API request" << std::endl;
         Produce::ProduceApi produce_api;
         produce_api.parse_produce_request(client_fd, message_size_parsed);
     }
