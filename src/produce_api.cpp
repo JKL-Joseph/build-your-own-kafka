@@ -122,6 +122,10 @@ std::vector<uint8_t> ProduceApi::build_produce_response_body() {
             append_big_endian<int32_t>(partitions_responses_array, partition.partition_id_);
             // 1.2.2.2 record_batches_array_data
             // std::vector<uint8_t> partition_bytes = partition.record_batches_array_raw_data_;
+            // length
+            std::vector<uint8_t> array_length_bytes = uint32_to_unsigned_varint(partition.record_batches_array_.size() + 1);
+            partitions_responses_array.insert(partitions_responses_array.end(), array_length_bytes.begin(), array_length_bytes.end());
+            // content
             std::vector<uint8_t> partition_bytes = partition.build_partition_response_body();
             partitions_responses_array.insert(partitions_responses_array.end(), partition_bytes.begin(), partition_bytes.end());
             // 1.2.2.3 tag_buffer
@@ -159,11 +163,7 @@ void Produce::Partition::parse_record_batches_raw_data() {
 std::vector<uint8_t> Produce::Partition::build_partition_response_body() const {
     std::vector<uint8_t> partition_response_body;
 
-    // 1 length
-    std::vector<uint8_t> array_length_bytes = uint32_to_unsigned_varint(record_batches_array_.size() + 1);
-    partition_response_body.insert(partition_response_body.end(), array_length_bytes.begin(), array_length_bytes.end());
-    
-    // 2 content
+    // content
     for (const auto& record_batch : record_batches_array_) {
         append_big_endian<int32_t>(partition_response_body, partition_id_);
         append_big_endian<int16_t>(partition_response_body, 0x03); // error_code
