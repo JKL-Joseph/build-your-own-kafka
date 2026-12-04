@@ -177,6 +177,7 @@ std::vector<uint8_t> Produce::Partition::build_partition_response_body() const {
         append_big_endian<uint8_t> (partition_response_body, 0); // ERROR_MESSAGE: COMPACT_NULLABLE_STRING, for now it's null
         append_big_endian<uint8_t> (partition_response_body, 0); // TAG_BUFFER
     }
+    return partition_response_body;
 }
 
 void Produce::RecordBatchProduce::decode(Decoder& decoder, LogType log_type) {
