@@ -123,8 +123,8 @@ std::vector<uint8_t> ProduceApi::build_produce_response_body() {
             // 1.2.2.2 record_batches_array_data
             // std::vector<uint8_t> partition_bytes = partition.record_batches_array_raw_data_;
             // length
-            std::vector<uint8_t> array_length_bytes = uint32_to_unsigned_varint(partition.record_batches_array_.size() + 1);
-            partitions_responses_array.insert(partitions_responses_array.end(), array_length_bytes.begin(), array_length_bytes.end());
+            // std::vector<uint8_t> array_length_bytes = uint32_to_unsigned_varint(partition.record_batches_array_.size() + 1);
+            // partitions_responses_array.insert(partitions_responses_array.end(), array_length_bytes.begin(), array_length_bytes.end());
             // content
             std::vector<uint8_t> partition_bytes = partition.build_partition_response_body();
             partitions_responses_array.insert(partitions_responses_array.end(), partition_bytes.begin(), partition_bytes.end());
