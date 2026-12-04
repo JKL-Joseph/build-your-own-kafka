@@ -46,7 +46,7 @@ public:
     Partition() = default;
     ~Partition() = default;
     void parse_record_batches_raw_data();
-
+    std::vector<uint8_t> build_partition_response_body() const;
 public:
     // 1 partition_id
     // 2 record_batches_array_

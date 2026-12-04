@@ -120,9 +120,10 @@ std::vector<uint8_t> ProduceApi::build_produce_response_body() {
         for (const auto& partition : topic.partitions_array_) {
             // 1.2.2.1 partition_id
             append_big_endian<int32_t>(partitions_responses_array, partition.partition_id_);
-            // 1.2.2.2 record_batches_array_raw_data
-            std::vector<uint8_t> partition_raw_bytes = partition.record_batches_array_raw_data_;
-            partitions_responses_array.insert(partitions_responses_array.end(), partition_raw_bytes.begin(), partition_raw_bytes.end());
+            // 1.2.2.2 record_batches_array_data
+            // std::vector<uint8_t> partition_bytes = partition.record_batches_array_raw_data_;
+            std::vector<uint8_t> partition_bytes = partition.build_partition_response_body();
+            partitions_responses_array.insert(partitions_responses_array.end(), partition_bytes.begin(), partition_bytes.end());
             // 1.2.2.3 tag_buffer
             partitions_responses_array.push_back(partition.tag_buffer_);
         }
@@ -152,6 +153,29 @@ void Produce::Partition::parse_record_batches_raw_data() {
         RecordBatchProduce record_batch;
         record_batch.decode(decoder, LogType::TOPIC_RAW_DATA);
         record_batches_array_.push_back(record_batch);
+    }
+}
+
+std::vector<uint8_t> Produce::Partition::build_partition_response_body() const {
+    std::vector<uint8_t> partition_response_body;
+
+    // 1 length
+    std::vector<uint8_t> array_length_bytes = uint32_to_unsigned_varint(record_batches_array_.size() + 1);
+    partition_response_body.insert(partition_response_body.end(), array_length_bytes.begin(), array_length_bytes.end());
+    
+    // 2 content
+    for (const auto& record_batch : record_batches_array_) {
+        append_big_endian<int32_t>(partition_response_body, partition_id_);
+        append_big_endian<int16_t>(partition_response_body, 0x03); // error_code
+        append_big_endian<int64_t>(partition_response_body, record_batch.get_base_offset()); // base_offset
+        
+        append_big_endian<int64_t>(partition_response_body, -1); // log_append_time, for error_code = 3, log_append_time is -1
+        append_big_endian<int64_t>(partition_response_body, -1); // log_start_offset, for error_code = 3, log_append_time is -1
+        
+        //TODO: Record_errors_array (for now it's null)
+        
+        append_big_endian<uint8_t> (partition_response_body, 0); // ERROR_MESSAGE: COMPACT_NULLABLE_STRING, for now it's null
+        append_big_endian<uint8_t> (partition_response_body, 0); // TAG_BUFFER
     }
 }
 
