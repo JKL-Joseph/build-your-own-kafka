@@ -114,12 +114,14 @@ std::vector<uint8_t> ProduceApi::build_produce_response_body() {
         std::vector<uint8_t> partitions_responses_array;
         // array_length
         uint32_t partitions_responses_array_length = topic.partitions_array_.size() + 1;
+        LOG_LOCATION << "partitions_responses_array_length: " << partitions_responses_array_length << std::endl;
         std::vector<uint8_t> partitions_responses_array_length_bytes = uint32_to_unsigned_varint(partitions_responses_array_length);
         partitions_responses_array.insert(partitions_responses_array.end(), partitions_responses_array_length_bytes.begin(), partitions_responses_array_length_bytes.end());
         // array_content
         for (const auto& partition : topic.partitions_array_) {
             // 1.2.2.1 partition_id
             append_big_endian<int32_t>(partitions_responses_array, partition.partition_id_);
+            LOG_LOCATION << "partition_id_: " << partition.partition_id_ << std::endl;
             // 1.2.2.2 record_batches_array_data
             // std::vector<uint8_t> partition_bytes = partition.record_batches_array_raw_data_;
             // length
