@@ -15,6 +15,7 @@ void ProduceApi::parse_produce_request(int client_fd, int32_t message_size) {
         bytes_parsed += uint32_to_unsigned_varint(request_body->transactional_id_.value().size() + 1).size() + request_body->transactional_id_.value().size();
         LOG_LOCATION << "transactional_id: " << request_body->transactional_id_.value() << std::endl;
     } else {
+        bytes_parsed += uint32_to_unsigned_varint(0).size();
         LOG_LOCATION << "transactional_id: null" << std::endl;
     }
     
@@ -65,7 +66,10 @@ void ProduceApi::parse_produce_request(int client_fd, int32_t message_size) {
             recv_all(client_fd, &tag_buffer, sizeof(tag_buffer));
             bytes_parsed += sizeof(tag_buffer);
             partition.tag_buffer_ = tag_buffer;
+
+            partitions_array.push_back(partition);
         }
+        topic.partitions_array_ = partitions_array;
         // 4.2.3 tag_buffer
         uint8_t tag_buffer;
         recv_all(client_fd, &tag_buffer, sizeof(tag_buffer));
