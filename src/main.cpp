@@ -192,11 +192,11 @@ int main(int argc, char* argv[]) {
     // 2 header
     // 3 body
     int32_t message_size;
-    message_size = response_body.size() + ((api_key == 75 || api_key == 1) ? 5 : 4);
+    message_size = response_body.size() + ((api_key == 75 || api_key == 1 || api_key == 0) ? 5 : 4);
     std::cout << "message size: "<< message_size << std::endl;
     append_big_endian<int32_t>(response, message_size);
     response.insert(response.end(), correlation_id_received.begin(), correlation_id_received.end());
-    if (api_key == 75 || api_key == 1) response.push_back((uint8_t)(0x00));
+    if (api_key == 75 || api_key == 1 || api_key == 0) response.push_back((uint8_t)(0x00));
     response.insert(response.end(), response_body.begin(), response_body.end());
 
 
