@@ -60,6 +60,7 @@ void ProduceApi::parse_produce_request(int client_fd, int32_t message_size) {
             bytes_parsed += uint32_to_unsigned_varint(record_batches_array_length + 1).size();
             partition.record_batches_array_raw_data_.resize(record_batches_array_length);
             recv_all(client_fd, partition.record_batches_array_raw_data_.data(), record_batches_array_length);
+            partition.parse_record_batches_raw_data();
             bytes_parsed += record_batches_array_length;
             // 4.2.2.2.3 tag_buffer
             uint8_t tag_buffer;
@@ -70,6 +71,7 @@ void ProduceApi::parse_produce_request(int client_fd, int32_t message_size) {
             partitions_array.push_back(partition);
         }
         topic.partitions_array_ = partitions_array;
+
         // 4.2.3 tag_buffer
         uint8_t tag_buffer;
         recv_all(client_fd, &tag_buffer, sizeof(tag_buffer));
@@ -124,7 +126,6 @@ std::vector<uint8_t> ProduceApi::build_produce_response_body() {
             // 1.2.2.3 tag_buffer
             partitions_responses_array.push_back(partition.tag_buffer_);
         }
-        partitions_responses_array.push_back((uint8_t)0); // tag_buffer for partitions_responses_array
         topic_content_bytes.insert(topic_content_bytes.end(), partitions_responses_array.begin(), partitions_responses_array.end());
         
         // 1.2.3 tag_buffer
@@ -143,3 +144,35 @@ std::vector<uint8_t> ProduceApi::build_produce_response_body() {
 
     return topics_responses_array;
 };
+
+void Produce::Partition::parse_record_batches_raw_data() {
+    Decoder decoder(record_batches_array_raw_data_);
+    uint32_t record_batches_size = decoder.read_uint32_varint();
+    for (uint32_t i = 0; i < record_batches_size; i++) {
+        RecordBatchProduce record_batch;
+        record_batch.decode(decoder, LogType::TOPIC_RAW_DATA);
+        record_batches_array_.push_back(record_batch);
+    }
+}
+
+void Produce::RecordBatchProduce::decode(Decoder& decoder, LogType log_type) {
+    base_offset_ = decoder.read_int64();
+    batch_length_ = decoder.read_int32();
+    partition_leader_epoch_ = decoder.read_int32();
+    magic_byte_ = decoder.read_int8();
+    crc_ = decoder.read_int32();
+    attributes_ = decoder.read_int16();
+    last_offset_delta_ = decoder.read_int32();
+    first_timestamp_ = decoder.read_int64();
+    last_timestamp_ = decoder.read_int64();
+    producer_id_ = decoder.read_int64();
+    producer_epoch_ = decoder.read_int16();
+    base_sequence_ = decoder.read_int32();
+    records_length_ = decoder.read_signed_varint();
+
+    for (int i = 0; i < records_length_; i++) {
+        Record record;
+        record.decode(decoder, log_type);
+        records_.push_back(record);
+    }
+}

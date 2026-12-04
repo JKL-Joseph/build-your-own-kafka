@@ -45,8 +45,13 @@ class Partition {
 public:
     Partition() = default;
     ~Partition() = default;
+    void parse_record_batches_raw_data();
 
 public:
+    // 1 partition_id
+    // 2 record_batches_array_
+    // 3 tag_buffer_
+
     int32_t partition_id_;
 
     std::vector<uint8_t> record_batches_array_raw_data_;
@@ -61,13 +66,13 @@ struct Topic {
     uint8_t tag_buffer_;
 };
 
-struct TopicsArray{
+struct TopicsArray {
     uint32_t topics_array_length_;
     std::vector<Topic> topics_;
 };
 
 
-struct ProduceRequestBody{
+struct ProduceRequestBody {
     std::optional<std::string> transactional_id_;
     int16_t required_acks_;
     int32_t timeout_ms_;
