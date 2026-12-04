@@ -185,6 +185,7 @@ int main(int argc, char* argv[]) {
         LOG_LOCATION << "Received Produce API request" << std::endl;
         Produce::ProduceApi produce_api;
         produce_api.parse_produce_request(client_fd, message_size_parsed);
+        response_body = produce_api.build_produce_response_body();
     }
 
     // build the response

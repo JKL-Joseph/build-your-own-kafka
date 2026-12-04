@@ -91,5 +91,54 @@ void ProduceApi::parse_produce_request(int client_fd, int32_t message_size) {
 }
 
 std::vector<uint8_t> ProduceApi::build_produce_response_body() {
+    std::vector<uint8_t> response_body;
+    
+    // 1. topics_responses_array
+    std::vector<uint8_t> topics_responses_array;
+    // 1.1 topics_responses_array_length
+    uint32_t topics_responses_array_length = produce_request_body_[0]->topics_array_.topics_.size() + 1;
+    std::vector<uint8_t> topics_responses_array_length_bytes = uint32_to_unsigned_varint(topics_responses_array_length);
+    
+    // 1.2 topics
+    std::vector<uint8_t> topic_content_bytes;
+    for (const auto& topic : produce_request_body_[0]->topics_array_.topics_) {
+        // 1.2.1 topic_name
+        std::vector<uint8_t> topic_name_bytes;
+        std::vector<uint8_t> topic_name_length_bytes = uint32_to_unsigned_varint(topic.topic_name_.size() + 1);
+        topic_name_bytes.insert(topic_name_bytes.end(), topic_name_length_bytes.begin(), topic_name_length_bytes.end());
+        topic_name_bytes.insert(topic_name_bytes.end(), topic.topic_name_.begin(), topic.topic_name_.end());
+        topic_content_bytes.insert(topic_content_bytes.end(), topic_name_bytes.begin(), topic_name_bytes.end());
+        // 1.2.2 partitions_responses_array
+        std::vector<uint8_t> partitions_responses_array;
+        // array_length
+        uint32_t partitions_responses_array_length = topic.partitions_array_.size() + 1;
+        std::vector<uint8_t> partitions_responses_array_length_bytes = uint32_to_unsigned_varint(partitions_responses_array_length);
+        partitions_responses_array.insert(partitions_responses_array.end(), partitions_responses_array_length_bytes.begin(), partitions_responses_array_length_bytes.end());
+        // array_content
+        for (const auto& partition : topic.partitions_array_) {
+            // 1.2.2.1 partition_id
+            append_big_endian<int32_t>(partitions_responses_array, partition.partition_id_);
+            // 1.2.2.2 record_batches_array_raw_data
+            std::vector<uint8_t> partition_raw_bytes = partition.record_batches_array_raw_data_;
+            partitions_responses_array.insert(partitions_responses_array.end(), partition_raw_bytes.begin(), partition_raw_bytes.end());
+            // 1.2.2.3 tag_buffer
+            partitions_responses_array.push_back(partition.tag_buffer_);
+        }
+        topic_content_bytes.insert(topic_content_bytes.end(), partitions_responses_array.begin(), partitions_responses_array.end());
+        
+        // 1.2.3 tag_buffer
+        topic_content_bytes.push_back(topic.tag_buffer_);
+    }
 
+    topics_responses_array.insert(topics_responses_array.end(), topics_responses_array_length_bytes.begin(), topics_responses_array_length_bytes.end());
+    topics_responses_array.insert(topics_responses_array.end(), topic_content_bytes.begin(), topic_content_bytes.end());
+    
+    // 2. throttle_time_ms
+    int32_t throttle_time_ms = 0;
+    append_big_endian<int32_t>(topics_responses_array, throttle_time_ms);
+    // 3. tag_buffer
+    uint8_t tag_buffer = 0;
+    topics_responses_array.push_back(tag_buffer);
+
+    return topics_responses_array;
 };
