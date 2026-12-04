@@ -124,6 +124,7 @@ std::vector<uint8_t> ProduceApi::build_produce_response_body() {
             // 1.2.2.3 tag_buffer
             partitions_responses_array.push_back(partition.tag_buffer_);
         }
+        partitions_responses_array.push_back((uint8_t)0); // tag_buffer for partitions_responses_array
         topic_content_bytes.insert(topic_content_bytes.end(), partitions_responses_array.begin(), partitions_responses_array.end());
         
         // 1.2.3 tag_buffer
