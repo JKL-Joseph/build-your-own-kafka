@@ -63,6 +63,7 @@ void ProduceApi::parse_produce_request(int client_fd, int32_t message_size) {
             partition.record_batches_array_raw_data_.resize(record_batches_array_length);
             recv_all(client_fd, partition.record_batches_array_raw_data_.data(), record_batches_array_length);
             partition.parse_record_batches_raw_data();
+            LOG_LOCATION << "record_batches_array_.size: " << partition.record_batches_array_.size() << std::endl;
             bytes_parsed += record_batches_array_length;
             // 4.2.2.2.3 tag_buffer
             uint8_t tag_buffer;
