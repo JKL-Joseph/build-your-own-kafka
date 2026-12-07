@@ -178,9 +178,12 @@ std::vector<uint8_t> Produce::Partition::build_partition_response_body(const std
         LOG_LOCATION << "Partition ID: " << partition_id_ << std::endl;
         append_big_endian<int32_t>(partition_response_body, partition_id_);
         
-        // error_code | base_offset: validate if the topic_name exists
+        // Topic Validation && Partition Validation 
+        //error_code | base_offset: validate if the topic_name exists
         int16_t error_code = 0;
         int64_t base_offset = record_batch.get_base_offset();
+        int64_t log_append_time = 0;
+        int64_t log_start_offset = 0;
         LOG_LOCATION << "base_offset: " << base_offset << std::endl;
         auto& metadata = MetadataManager::get_instance();
         if (metadata.is_topic_exist(topic_name)) {
@@ -190,13 +193,20 @@ std::vector<uint8_t> Produce::Partition::build_partition_response_body(const std
             LOG_LOCATION << "TOPIC_NAME: " << topic_name << " not exists! " << std::endl;
             error_code = 3;
             base_offset = -1;
+            log_append_time = -1;
+            log_start_offset = -1;
         }
+
+        // get the following field
+        // | partition_id | topic_uuid | directories_array |
+        auto topic_name_partitions = metadata.get_topic_partitions(topic_name);
+        
         append_big_endian<int16_t>(partition_response_body, error_code); // error_code
         LOG_LOCATION << "base_offset: " << base_offset << std::endl;
         append_big_endian<int64_t>(partition_response_body, base_offset); // base_offset
         
-        append_big_endian<int64_t>(partition_response_body, -1); // log_append_time, for error_code = 3, log_append_time is -1
-        append_big_endian<int64_t>(partition_response_body, -1); // log_start_offset, for error_code = 3, log_append_time is -1
+        append_big_endian<int64_t>(partition_response_body, log_append_time); // log_append_time, for error_code = 3, log_append_time is -1
+        append_big_endian<int64_t>(partition_response_body, log_start_offset); // log_start_offset, for error_code = 3, log_append_time is -1
         
         //TODO: Record_errors_array (for now it's null)
         // std::vector<uint8_t> record_error_array_len = uint32_to_unsigned_varint(0);
