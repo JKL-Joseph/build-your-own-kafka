@@ -162,6 +162,7 @@ void Produce::Partition::parse_record_batches_raw_data() {
     // LOG_LOCATION << "record_batches_size: "<< record_batches_size << std::endl;
     for (int i = 0; decoder.pos() < decoder.size(); i++) {
         LOG_LOCATION << "decode[i]: " << i << std::endl;
+        LOG_LOCATION << "decoder.pos: " << decoder.pos() << "/" << decoder.size() << std::endl;
         RecordBatchProduce record_batch;
         record_batch.decode(decoder, LogType::TOPIC_RAW_DATA);
         record_batches_array_.push_back(record_batch);
