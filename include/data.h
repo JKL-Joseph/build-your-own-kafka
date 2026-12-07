@@ -88,7 +88,7 @@ private:
 void append_int16(std::vector<uint8_t>& data, int16_t value);
 void append_uint32(std::vector<uint8_t>& data, uint32_t value);
 bool send_all(int sockfd, const uint8_t* data, size_t length);
-bool recv_all(int sockfd, uint8_t* data, size_t length);
+ssize_t recv_all(int sockfd, uint8_t* data, size_t length);
 
 template <typename T>
 void append_big_endian(std::vector<uint8_t>& data, T value) {

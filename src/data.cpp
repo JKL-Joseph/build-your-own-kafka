@@ -42,8 +42,8 @@ bool send_all(int sockfd, const uint8_t* buffer, size_t length) {
     return true;
 }
 
-bool recv_all(int fd, uint8_t *buffer, size_t length) { 
-    size_t received = 0;
+ssize_t recv_all(int fd, uint8_t *buffer, size_t length) { 
+    ssize_t received = 0;
     while (received < length) { 
         ssize_t n = recv(fd, buffer + received, length - received, 0);
         if (n < 0) {
@@ -51,15 +51,15 @@ bool recv_all(int fd, uint8_t *buffer, size_t length) {
                 continue;
             }
             std::cerr << "recv error: " << strerror(errno) << std::endl;
-            return false;
+            return n;
         }
         if (n == 0) {
             std::cerr << "connection closed" << std::endl;
-            return false;
+            return n;
         }
         received += n;
     }
-    return true;
+    return received;
 }
 
 uint32_t read_unsigned_varint(int client_fd) {
