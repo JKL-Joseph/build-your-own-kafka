@@ -185,6 +185,7 @@ std::vector<uint8_t> Produce::Partition::build_partition_response_body(const std
         auto& metadata = MetadataManager::get_instance();
         if (metadata.is_topic_exist(topic_name)) {
             LOG_LOCATION << "TOPIC_NAME: " << topic_name << " exists! " << std::endl;
+            base_offset = 0;
         } else {
             LOG_LOCATION << "TOPIC_NAME: " << topic_name << " not exists! " << std::endl;
             error_code = 3;
