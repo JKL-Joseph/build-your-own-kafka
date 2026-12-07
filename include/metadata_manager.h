@@ -11,6 +11,7 @@ public:
     MetadataManager() = default;
     ~MetadataManager() = default;
 
+    static MetadataManager& get_instance() {static MetadataManager instance; return instance; };
     MetadataManager(MetadataManager&&) = default;
     MetadataManager& operator=(MetadataManager&&) = default;
 

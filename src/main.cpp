@@ -33,7 +33,7 @@ int main(int argc, char* argv[]) {
         config.print_log_file();
         
     }
-    std::string log_dirs = "/tmp/kraft-combined-logs";
+    // std::string log_dirs = "/tmp/kraft-combined-logs";
 
     int server_fd = socket(AF_INET, SOCK_STREAM, 0);
     if (server_fd < 0) {
@@ -135,7 +135,7 @@ int main(int argc, char* argv[]) {
                 record_batch_list.push_back(std::move(record_batch)); 
             }
             
-            MetadataManager metadata_manager;
+            auto& metadata_manager = MetadataManager::get_instance();
             metadata_manager.fill(record_batch_list);
             // metadata_manager.print();
             std::vector<uint8_t> response;

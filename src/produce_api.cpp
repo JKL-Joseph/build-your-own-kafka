@@ -113,6 +113,13 @@ std::vector<uint8_t> ProduceApi::build_produce_response_body() {
         topic_name_bytes.insert(topic_name_bytes.end(), topic_name_length_bytes.begin(), topic_name_length_bytes.end());
         topic_name_bytes.insert(topic_name_bytes.end(), topic.topic_name_.begin(), topic.topic_name_.end());
         topic_content_bytes.insert(topic_content_bytes.end(), topic_name_bytes.begin(), topic_name_bytes.end());
+        // validate if the topic_name exists
+        auto& metadata = MetadataManager::get_instance();
+        if (metadata.is_topic_exist(topic.topic_name_)) {
+            LOG_LOCATION << "TOPIC_NAME: " << topic.topic_name_ << " exists! " << std::endl;
+        } else {
+            LOG_LOCATION << "TOPIC_NAME: " << topic.topic_name_ << " not exists! " << std::endl;
+        }
         // 1.2.2 partitions_responses_array
         std::vector<uint8_t> partitions_responses_array;
         // array_length
