@@ -167,7 +167,7 @@ std::vector<uint8_t> Produce::Partition::build_partition_response_body() const {
 
     // content
     for (const auto& record_batch : record_batches_array_) {
-        // append_big_endian<int32_t>(partition_response_body, partition_id_);
+        append_big_endian<int32_t>(partition_response_body, partition_id_);
         append_big_endian<int16_t>(partition_response_body, 0x03); // error_code
         append_big_endian<int64_t>(partition_response_body, record_batch.get_base_offset()); // base_offset
         
