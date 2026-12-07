@@ -528,7 +528,7 @@ int64_t Decoder::read_int64() {
     std::array<uint8_t, 8> buff;
     for (int i = 0; i < 8; i++) {
         buff[i] = Decoder::read_byte();
-        // printf("%02X ", buff[i]);
+        printf("%02X ", buff[i]);
     }
     // printf("\n");
     return read_big_endian<int64_t>(buff.data());
