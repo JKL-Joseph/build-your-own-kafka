@@ -530,7 +530,7 @@ int64_t Decoder::read_int64() {
         buff[i] = Decoder::read_byte();
         printf("%02X ", buff[i]);
     }
-    // printf("\n");
+    printf("\n");
     return read_big_endian<int64_t>(buff.data());
 }
 
