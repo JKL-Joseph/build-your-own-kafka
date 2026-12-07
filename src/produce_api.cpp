@@ -161,7 +161,7 @@ void Produce::Partition::parse_record_batches_raw_data() {
     // uint32_t record_batches_size = decoder.read_uint32_varint();
     // LOG_LOCATION << "record_batches_size: "<< record_batches_size << std::endl;
     for (int i = 0; decoder.pos() < decoder.size(); i++) {
-        LOG_LOCATION << "decode[i]: " << i << std::endl;
+        LOG_LOCATION << "decode[i]: " << i;
         LOG_LOCATION << "decoder.pos: " << decoder.pos() << "/" << decoder.size() << std::endl;
         RecordBatchProduce record_batch;
         record_batch.decode(decoder, LogType::TOPIC_RAW_DATA);
@@ -175,7 +175,6 @@ std::vector<uint8_t> Produce::Partition::build_partition_response_body() const {
     // content
     for (const auto& record_batch : record_batches_array_) {
         LOG_LOCATION << "Partition ID: " << partition_id_ << std::endl;
-        LOG_LOCATION << "--------+++++--------------" << std::endl;
         append_big_endian<int32_t>(partition_response_body, partition_id_);
         append_big_endian<int16_t>(partition_response_body, 0x03); // error_code
         append_big_endian<int64_t>(partition_response_body, record_batch.get_base_offset()); // base_offset
@@ -195,6 +194,7 @@ std::vector<uint8_t> Produce::Partition::build_partition_response_body() const {
 
 void Produce::RecordBatchProduce::decode(Decoder& decoder, LogType log_type) {
     base_offset_ = decoder.read_int64();
+    LOG_LOCATION << "base_offset: " << base_offset_ << std::endl;
     batch_length_ = decoder.read_int32();
     partition_leader_epoch_ = decoder.read_int32();
     magic_byte_ = decoder.read_int8();
