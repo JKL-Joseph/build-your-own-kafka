@@ -175,6 +175,8 @@ std::vector<uint8_t> Produce::Partition::build_partition_response_body() const {
         append_big_endian<int64_t>(partition_response_body, -1); // log_start_offset, for error_code = 3, log_append_time is -1
         
         //TODO: Record_errors_array (for now it's null)
+        std::vector<uint8_t> record_error_array_len = uint32_to_unsigned_varint(0);
+        partition_response_body.insert(partition_response_body.end(), record_error_array_len.begin(), record_error_array_len.end());
         
         append_big_endian<uint8_t> (partition_response_body, 0); // ERROR_MESSAGE: COMPACT_NULLABLE_STRING, for now it's null
         append_big_endian<uint8_t> (partition_response_body, 0); // TAG_BUFFER
