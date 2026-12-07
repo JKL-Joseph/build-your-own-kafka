@@ -207,7 +207,7 @@ void Produce::RecordBatchProduce::decode(Decoder& decoder, LogType log_type) {
     producer_epoch_ = decoder.read_int16();
     base_sequence_ = decoder.read_int32();
     records_length_ = decoder.read_signed_varint();
-
+    LOG_LOCATION << "records_len: " << records_length_ << std::endl;
     for (int i = 0; i < records_length_; i++) {
         Record record;
         record.decode(decoder, log_type);
