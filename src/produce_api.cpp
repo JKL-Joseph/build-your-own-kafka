@@ -158,9 +158,9 @@ std::vector<uint8_t> ProduceApi::build_produce_response_body() {
 void Produce::Partition::parse_record_batches_raw_data() {
     Decoder decoder(record_batches_array_raw_data_);
     LOG_LOCATION << "record_batches_array_raw_data_.size: " << record_batches_array_raw_data_.size() << std::endl;
-    uint32_t record_batches_size = decoder.read_uint32_varint();
-    LOG_LOCATION << "record_batches_size: "<< record_batches_size << std::endl;
-    for (uint32_t i = 0; i < record_batches_size; i++) {
+    // uint32_t record_batches_size = decoder.read_uint32_varint();
+    // LOG_LOCATION << "record_batches_size: "<< record_batches_size << std::endl;
+    for (; decoder.pos() < decoder.size();) {
         RecordBatchProduce record_batch;
         record_batch.decode(decoder, LogType::TOPIC_RAW_DATA);
         record_batches_array_.push_back(record_batch);
