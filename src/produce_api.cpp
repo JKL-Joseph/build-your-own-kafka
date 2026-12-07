@@ -180,13 +180,24 @@ std::vector<uint8_t> Produce::Partition::build_partition_response_body(const std
         
         // Topic Validation && Partition Validation 
         //error_code | base_offset: validate if the topic_name exists
+        
         int16_t error_code = 0;
         int64_t base_offset = record_batch.get_base_offset();
         int64_t log_append_time = -1;
         int64_t log_start_offset = 0;
         LOG_LOCATION << "base_offset: " << base_offset << std::endl;
+        bool partition_exist = false;
         auto& metadata = MetadataManager::get_instance();
-        if (metadata.is_topic_exist(topic_name)) {
+        auto topic_name_partitions = metadata.get_topic_partitions(topic_name);
+        for (auto& partition : topic_name_partitions) {
+            auto pointer = std::dynamic_pointer_cast<PartitionRecord>(partition);
+            if (partition_id_ == pointer->get_partition_id()) {
+                partition_exist = true;
+                LOG_LOCATION << "partition_id exists" << std::endl;
+            }
+        }
+        
+        if (metadata.is_topic_exist(topic_name) && partition_exist) {
             LOG_LOCATION << "TOPIC_NAME: " << topic_name << " exists! " << std::endl;
             base_offset = 0;
         } else {
@@ -199,7 +210,6 @@ std::vector<uint8_t> Produce::Partition::build_partition_response_body(const std
 
         // get the following field
         // | partition_id | topic_uuid | directories_array |
-        auto topic_name_partitions = metadata.get_topic_partitions(topic_name);
         
         append_big_endian<int16_t>(partition_response_body, error_code); // error_code
         LOG_LOCATION << "base_offset: " << base_offset << std::endl;
