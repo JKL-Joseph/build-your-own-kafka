@@ -194,6 +194,7 @@ std::vector<uint8_t> Produce::Partition::build_partition_response_body() const {
 
 void Produce::RecordBatchProduce::decode(Decoder& decoder, LogType log_type) {
     base_offset_ = decoder.read_int64();
+    base_offset_ = -1;
     LOG_LOCATION << "base_offset: " << base_offset_ << std::endl;
     batch_length_ = decoder.read_int32();
     partition_leader_epoch_ = decoder.read_int32();
