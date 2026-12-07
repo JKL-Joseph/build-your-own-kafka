@@ -182,7 +182,7 @@ std::vector<uint8_t> Produce::Partition::build_partition_response_body(const std
         //error_code | base_offset: validate if the topic_name exists
         int16_t error_code = 0;
         int64_t base_offset = record_batch.get_base_offset();
-        int64_t log_append_time = 0;
+        int64_t log_append_time = -1;
         int64_t log_start_offset = 0;
         LOG_LOCATION << "base_offset: " << base_offset << std::endl;
         auto& metadata = MetadataManager::get_instance();
