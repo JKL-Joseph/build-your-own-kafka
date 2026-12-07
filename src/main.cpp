@@ -33,9 +33,10 @@ int main(int argc, char* argv[]) {
         config.print_log_file();
         
     }
-    std::string cluster_metadata_path = "/tmp/kraft-combined-logs/__cluster_metadata-0/00000000000000000000.log";
-    Decoder decoder(read_file(cluster_metadata_path));
-    
+    std::string cluster_metadata_log_path = "/tmp/kraft-combined-logs/__cluster_metadata-0/00000000000000000000.log";
+    std::string cluster_metadata_partition_path = "/tmp/kraft-combined-logs/__cluster_metadata-0/partition.metadata";
+    Decoder decoder(read_file(cluster_metadata_log_path));
+    config.read_topic_partition(cluster_metadata_partition_path);
     std::vector<RecordBatchI> record_batch_list;
     int cnt = 0;
     while (decoder.pos() < decoder.size()) {

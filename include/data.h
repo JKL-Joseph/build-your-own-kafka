@@ -415,6 +415,8 @@ public:
     std::string get_log_partition_path(const std::string& str);
     void read_topic_partition(const std::string& path);
 private:
+    std::string cluster_metadata_log;
+    std::string cluster_metadata_partition;
     std::string config_path_;
     std::string log_root_path_;
     std::vector<std::string> log_files_path_;
