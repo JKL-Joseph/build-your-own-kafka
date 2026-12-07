@@ -164,10 +164,11 @@ void Produce::Partition::parse_record_batches_raw_data() {
 
 std::vector<uint8_t> Produce::Partition::build_partition_response_body() const {
     std::vector<uint8_t> partition_response_body;
-
+    LOG_LOCATION << "record_batches_array_.size: " << record_batches_array_.size();
     // content
     for (const auto& record_batch : record_batches_array_) {
         LOG_LOCATION << "Partition ID: " << partition_id_ << std::endl;
+        LOG_LOCATION << "--------+++++--------------" << std::endl;
         append_big_endian<int32_t>(partition_response_body, partition_id_);
         append_big_endian<int16_t>(partition_response_body, 0x03); // error_code
         append_big_endian<int64_t>(partition_response_body, record_batch.get_base_offset()); // base_offset
