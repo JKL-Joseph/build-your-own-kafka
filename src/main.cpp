@@ -33,6 +33,25 @@ int main(int argc, char* argv[]) {
         config.print_log_file();
         
     }
+    std::string cluster_metadata_path = "/tmp/kraft-combined-logs/__cluster_metadata-0/00000000000000000000.log";
+    Decoder decoder(read_file(cluster_metadata_path));
+    
+    std::vector<RecordBatchI> record_batch_list;
+    int cnt = 0;
+    while (decoder.pos() < decoder.size()) {
+        // std::cout << "pos: " << decoder.pos() << "buf_size: " << decoder.size() << std::endl;
+        RecordBatchI record_batch;
+        record_batch.decode(decoder, LogType::METADATA);
+        
+        // printf(">>>>>>>>>>>> RecordBatchI[%d] >>>>>>>>>>>>\n", cnt);
+        // record_batch.print_record_batch();
+        // printf("<<<<<<<<<<<< RecordBatchI[%d] <<<<<<<<<<<<\n", cnt++);
+        record_batch_list.push_back(std::move(record_batch)); 
+    }
+    
+    auto& metadata_manager = MetadataManager::get_instance();
+    metadata_manager.fill(record_batch_list);
+    // metadata_manager.print();
     // std::string log_dirs = "/tmp/kraft-combined-logs";
 
     int server_fd = socket(AF_INET, SOCK_STREAM, 0);
@@ -119,25 +138,6 @@ int main(int argc, char* argv[]) {
             int16_t api_key = (((uint16_t)request_api_key_received[0]) << 8 | (uint16_t)request_api_key_received[1]);
             std::cout << "api_key: " << api_key << std::endl;
 
-            std::string cluster_metadata_path = "/tmp/kraft-combined-logs/__cluster_metadata-0/00000000000000000000.log";
-            Decoder decoder(read_file(cluster_metadata_path));
-            
-            std::vector<RecordBatchI> record_batch_list;
-            int cnt = 0;
-            while (decoder.pos() < decoder.size()) {
-                // std::cout << "pos: " << decoder.pos() << "buf_size: " << decoder.size() << std::endl;
-                RecordBatchI record_batch;
-                record_batch.decode(decoder, LogType::METADATA);
-                
-                // printf(">>>>>>>>>>>> RecordBatchI[%d] >>>>>>>>>>>>\n", cnt);
-                // record_batch.print_record_batch();
-                // printf("<<<<<<<<<<<< RecordBatchI[%d] <<<<<<<<<<<<\n", cnt++);
-                record_batch_list.push_back(std::move(record_batch)); 
-            }
-            
-            auto& metadata_manager = MetadataManager::get_instance();
-            metadata_manager.fill(record_batch_list);
-            // metadata_manager.print();
             std::vector<uint8_t> response;
             std::vector<uint8_t> response_body;    
             if (api_key == 75) { // "DescribeTopicPartitions" request
