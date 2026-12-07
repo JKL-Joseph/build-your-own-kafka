@@ -79,8 +79,6 @@ int main(int argc, char* argv[]) {
     // TODO: Uncomment the code below to pass the first stage
     //
     while (true) {
-
-    
         int client_fd = accept(server_fd, reinterpret_cast<struct sockaddr*>(&client_addr), &client_addr_len);
         std::cout << "Client connected\n";
         
@@ -95,7 +93,6 @@ int main(int argc, char* argv[]) {
             std::array<uint8_t, 2> client_id_len_reccvived;
             std::vector<uint8_t> client_id;
             std::array<uint8_t, 1> header_tag_buffer;
-            // 
             
             recv_all(client_fd, message_size_received.data(), message_size_received.size());
             int32_t message_size_parsed = read_big_endian<int32_t>(message_size_received.data());
