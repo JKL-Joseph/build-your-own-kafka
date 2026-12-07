@@ -113,13 +113,7 @@ std::vector<uint8_t> ProduceApi::build_produce_response_body() {
         topic_name_bytes.insert(topic_name_bytes.end(), topic_name_length_bytes.begin(), topic_name_length_bytes.end());
         topic_name_bytes.insert(topic_name_bytes.end(), topic.topic_name_.begin(), topic.topic_name_.end());
         topic_content_bytes.insert(topic_content_bytes.end(), topic_name_bytes.begin(), topic_name_bytes.end());
-        // validate if the topic_name exists
-        auto& metadata = MetadataManager::get_instance();
-        if (metadata.is_topic_exist(topic.topic_name_)) {
-            LOG_LOCATION << "TOPIC_NAME: " << topic.topic_name_ << " exists! " << std::endl;
-        } else {
-            LOG_LOCATION << "TOPIC_NAME: " << topic.topic_name_ << " not exists! " << std::endl;
-        }
+        
         // 1.2.2 partitions_responses_array
         std::vector<uint8_t> partitions_responses_array;
         // array_length
@@ -138,7 +132,7 @@ std::vector<uint8_t> ProduceApi::build_produce_response_body() {
             // std::vector<uint8_t> array_length_bytes = uint32_to_unsigned_varint(partition.record_batches_array_.size() + 1);
             // partitions_responses_array.insert(partitions_responses_array.end(), array_length_bytes.begin(), array_length_bytes.end());
             // content
-            std::vector<uint8_t> partition_bytes = partition.build_partition_response_body();
+            std::vector<uint8_t> partition_bytes = partition.build_partition_response_body(topic.topic_name_);
             partitions_responses_array.insert(partitions_responses_array.end(), partition_bytes.begin(), partition_bytes.end());
             // 1.2.2.3 tag_buffer
             partitions_responses_array.push_back(partition.tag_buffer_);
@@ -176,14 +170,24 @@ void Produce::Partition::parse_record_batches_raw_data() {
     }
 }
 
-std::vector<uint8_t> Produce::Partition::build_partition_response_body() const {
+std::vector<uint8_t> Produce::Partition::build_partition_response_body(const std::string& topic_name) const {
     std::vector<uint8_t> partition_response_body;
     LOG_LOCATION << "record_batches_array_.size: " << record_batches_array_.size();
     // content
     for (const auto& record_batch : record_batches_array_) {
         LOG_LOCATION << "Partition ID: " << partition_id_ << std::endl;
         append_big_endian<int32_t>(partition_response_body, partition_id_);
-        append_big_endian<int16_t>(partition_response_body, 0x03); // error_code
+        
+        // error_code: validate if the topic_name exists
+        int16_t error_code = 0;
+        auto& metadata = MetadataManager::get_instance();
+        if (metadata.is_topic_exist(topic_name)) {
+            LOG_LOCATION << "TOPIC_NAME: " << topic_name << " exists! " << std::endl;
+        } else {
+            LOG_LOCATION << "TOPIC_NAME: " << topic_name << " not exists! " << std::endl;
+            error_code = 3;
+        }
+        append_big_endian<int16_t>(partition_response_body, error_code); // error_code
         append_big_endian<int64_t>(partition_response_body, record_batch.get_base_offset()); // base_offset
         
         append_big_endian<int64_t>(partition_response_body, -1); // log_append_time, for error_code = 3, log_append_time is -1
