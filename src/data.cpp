@@ -861,6 +861,7 @@ void Record::decode(Decoder& decoder, LogType log_type) {
         int8_t value_type = decoder.read_int8();
         value_ = Value::create_value(value_frame_version, value_type, decoder);
     } else if (log_type == LogType::TOPIC_RAW_DATA) {
+        LOG_LOCATION << "Create Raw Record" << std::endl;
         value_ = std::make_shared<RawRecord>(value_length_, decoder);
     }
     headers_array_count_ = decoder.read_signed_varint();
