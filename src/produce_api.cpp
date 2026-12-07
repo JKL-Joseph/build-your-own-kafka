@@ -54,7 +54,9 @@ void ProduceApi::parse_produce_request(int client_fd, int32_t message_size) {
             // 4.2.2.2.1 partition_id
             recv_all(client_fd, buffer_4B.data(), buffer_4B.size());
             partition.partition_id_ = read_big_endian<int32_t>(buffer_4B.data());
+            LOG_LOCATION << "Paritition_ID: " << partition.partition_id_ << std::endl;
             bytes_parsed += buffer_4B.size();
+
             // 4.2.2.2.2 record_batches_array
             uint32_t record_batches_array_length = read_unsigned_varint(client_fd) - 1;
             bytes_parsed += uint32_to_unsigned_varint(record_batches_array_length + 1).size();
