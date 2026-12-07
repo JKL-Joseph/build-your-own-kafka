@@ -181,6 +181,7 @@ std::vector<uint8_t> Produce::Partition::build_partition_response_body(const std
         // error_code | base_offset: validate if the topic_name exists
         int16_t error_code = 0;
         int64_t base_offset = record_batch.get_base_offset();
+        LOG_LOCATION << "base_offset: " << base_offset << std::endl;
         auto& metadata = MetadataManager::get_instance();
         if (metadata.is_topic_exist(topic_name)) {
             LOG_LOCATION << "TOPIC_NAME: " << topic_name << " exists! " << std::endl;
@@ -190,6 +191,7 @@ std::vector<uint8_t> Produce::Partition::build_partition_response_body(const std
             base_offset = -1;
         }
         append_big_endian<int16_t>(partition_response_body, error_code); // error_code
+        LOG_LOCATION << "base_offset: " << base_offset << std::endl;
         append_big_endian<int64_t>(partition_response_body, base_offset); // base_offset
         
         append_big_endian<int64_t>(partition_response_body, -1); // log_append_time, for error_code = 3, log_append_time is -1
