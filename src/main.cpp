@@ -155,7 +155,9 @@ int main(int argc, char* argv[]) {
                 if (req_api_version > 4 || req_api_version < 0) { 
                     error_code = 35;
                 }
+                LOG_LOCATION << "debug-1" << std::endl;
                 response_body = build_api_version_res_body(error_code);
+                LOG_LOCATION << "debug-2" << std::endl;
             } else if (api_key == 1) {
                 FetchRequest fetch_request;
                 fetch_request.parse(client_fd);
