@@ -201,10 +201,13 @@ int main(int argc, char* argv[]) {
             if (api_key == 75 || api_key == 1 || api_key == 0) response.push_back((uint8_t)(0x00));
             response.insert(response.end(), response_body.begin(), response_body.end());
 
-            send_all(client_fd, response.data(), response.size());
             if (message_size_parsed > 0) {
-                continue;
+                LOG_LOCATION << "REMAINING message_size: " << message_size_parsed << std::endl;
+                std::vector<uint8_t> buff(message_size_parsed);
+                recv_all(client_fd, buff.data(), buff.size());
+                LOG_LOCATION << "REMAINING message_size: " << message_size_parsed - buff.size() << std::endl;
             }
+            send_all(client_fd, response.data(), response.size());
             LOG_LOCATION << "<<<<<<<<<<" << "CLIENT_FD: " << client_fd << "<<<<<<<<<<" << std::endl << std::endl;
         }
 
