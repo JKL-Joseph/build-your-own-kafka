@@ -845,7 +845,7 @@ RawRecord::RawRecord(int32_t value_length, Decoder& decoder) {
 }
 
 void RawRecord::print_value() {
-    INFO_LOCATION << reinterpret_cast<char*>(raw_data_.data(), raw_data_.size());
+    INFO_LOCATION << std::string(raw_data_.begin(), raw_data_.end());
     std::cout << ": ";
     for (auto val : raw_data_) {
         printf("%02x", val);
