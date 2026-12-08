@@ -851,6 +851,7 @@ void RawRecord::print_value() {
         printf("%02x", val);
     }
     std::cout << std::endl;
+    return;
 }
 // <<<<<<<<<< Value End <<<<<<<<<<
 
