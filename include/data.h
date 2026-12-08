@@ -411,6 +411,7 @@ public:
     void print_log_file();
     void collect_log_files();
     
+    std::string get_log_root_path() {return log_root_path_;};
     std::string get_log_partition_metadata_path(const std::string&);
     std::string get_log_partition_path(const std::string& str);
     void read_topic_partition(const std::string& path);

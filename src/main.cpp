@@ -52,6 +52,8 @@ int main(int argc, char* argv[]) {
     
     auto& metadata_manager = MetadataManager::get_instance();
     metadata_manager.fill(record_batch_list);
+    metadata_manager.set_log_dir(config.get_log_root_path());
+    LOG_LOCATION << "log-dir: " << metadata_manager.get_log_dir() << std::endl;
     // metadata_manager.print();
     // std::string log_dirs = "/tmp/kraft-combined-logs";
 

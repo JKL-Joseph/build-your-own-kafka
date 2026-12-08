@@ -255,6 +255,7 @@ void Produce::RecordBatchProduce::decode(Decoder& decoder, LogType log_type) {
 
 
 std::vector<uint8_t> ProduceApi::get_record_batches() {
+    // path: <log-dir>/<topic-name>-<partition-index>/00000000000000000000.log
     for (std::shared_ptr<ProduceRequestBody> reqbody : produce_request_body_) {
         std::vector<Topic> topics = reqbody->topics_array_.topics_;
         for (Topic topic : topics) {
@@ -269,6 +270,8 @@ std::vector<uint8_t> ProduceApi::get_record_batches() {
                 for (auto record : record_batches) {
                     record.print_record_batch();
                 }
+
+                
             }
             std::cout << "<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<" << std::endl << std::endl;
         }        
