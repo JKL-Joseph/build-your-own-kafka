@@ -179,7 +179,7 @@ int main(int argc, char* argv[]) {
                 produce_api.parse_produce_request(client_fd, message_size_parsed);
                 LOG_LOCATION << "Parse_produce_request DONE" << std::endl;
 
-                produce_api.get_record_batches();
+                produce_api.write_record_batches();
                 LOG_LOCATION << "Get_record_batches DONE" << std::endl;
                 
                 response_body = produce_api.build_produce_response_body();
