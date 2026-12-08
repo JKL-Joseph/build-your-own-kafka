@@ -103,8 +103,9 @@ int main(int argc, char* argv[]) {
     while (true) {
         int client_fd = accept(server_fd, reinterpret_cast<struct sockaddr*>(&client_addr), &client_addr_len);
         std::cout << "Client connected\n";
-        
+        LOG_LOCATION << "CLIENT_FD: " << client_fd << std::endl;
         while (true) {
+            LOG_LOCATION << "CLIENT_FD: " << client_fd << std::endl;
             // receive the request
             // | Message_size | Header | Body |
             std::array<uint8_t, 4> message_size_received;
