@@ -262,8 +262,8 @@ std::vector<uint8_t> ProduceApi::write_record_batches() {
         std::vector<Topic> topics = reqbody->topics_array_.topics_;
         for (Topic topic : topics) {
             std::string topic_name = topic.topic_name_; // <topic-name>
-            LOG_LOCATION << ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>" << std::endl;
-            INFO_LOCATION << "topic_name: " << topic_name << std::endl;
+            // LOG_LOCATION << ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>" << std::endl;
+            // INFO_LOCATION << "topic_name: " << topic_name << std::endl;
             std::vector<Partition> partitions = topic.partitions_array_;
             for (auto partition : partitions) {
                 std::vector<RecordBatchProduce> record_batches = partition.record_batches_array_;
@@ -277,12 +277,12 @@ std::vector<uint8_t> ProduceApi::write_record_batches() {
                     continue;
                 }
 
-                LOG_LOCATION << "PATH: " << path << std::endl; 
+                // LOG_LOCATION << "PATH: " << path << std::endl; 
                 for (auto record : record_batches) {
                     record.print_record_batch();
                 }
             }
-            LOG_LOCATION << "<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<" << std::endl << std::endl;
+            // LOG_LOCATION << "<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<" << std::endl << std::endl;
         }        
     }
     return {};

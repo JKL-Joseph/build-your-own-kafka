@@ -103,7 +103,6 @@ int main(int argc, char* argv[]) {
     while (true) {
         int client_fd = accept(server_fd, reinterpret_cast<struct sockaddr*>(&client_addr), &client_addr_len);
         std::cout << "Client connected\n";
-        LOG_LOCATION << "CLIENT_FD: " << client_fd << std::endl;
         while (true) {
             LOG_LOCATION << "CLIENT_FD: " << client_fd << std::endl;
             // receive the request
@@ -181,7 +180,7 @@ int main(int argc, char* argv[]) {
                 LOG_LOCATION << "Parse_produce_request DONE" << std::endl;
 
                 produce_api.write_record_batches();
-                LOG_LOCATION << "Get_record_batches DONE" << std::endl;
+                LOG_LOCATION << "Write_record_batches DONE" << std::endl;
                 
                 response_body = produce_api.build_produce_response_body();
                 LOG_LOCATION << "Build_produce_response_body DONE" << std::endl;
