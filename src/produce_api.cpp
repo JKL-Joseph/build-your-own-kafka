@@ -265,6 +265,7 @@ std::vector<uint8_t> ProduceApi::get_record_batches() {
             std::vector<Partition> partitions = topic.partitions_array_;
             for (auto partition : partitions) {
                 std::vector<RecordBatchProduce> record_batches = partition.record_batches_array_;
+                std::cout << "partition_id: " << partition.partition_id_ << std::endl;
                 for (auto record : record_batches) {
                     record.print_record_batch();
                 }

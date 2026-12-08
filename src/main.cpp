@@ -173,10 +173,13 @@ int main(int argc, char* argv[]) {
             } else if (api_key == 0) { // Produce API
                 LOG_LOCATION << "Received Produce API request" << std::endl;
                 Produce::ProduceApi produce_api;
+                
                 produce_api.parse_produce_request(client_fd, message_size_parsed);
                 LOG_LOCATION << "Parse_produce_request DONE" << std::endl;
+
                 produce_api.get_record_batches();
                 LOG_LOCATION << "Get_record_batches DONE" << std::endl;
+                
                 response_body = produce_api.build_produce_response_body();
                 LOG_LOCATION << "Build_produce_response_body DONE" << std::endl;
             }
