@@ -104,7 +104,7 @@ int main(int argc, char* argv[]) {
         int client_fd = accept(server_fd, reinterpret_cast<struct sockaddr*>(&client_addr), &client_addr_len);
         std::cout << "Client connected\n";
         while (true) {
-            LOG_LOCATION << "CLIENT_FD: " << client_fd << std::endl;
+            LOG_LOCATION << ">>>>>>>>>>" << "CLIENT_FD: " << client_fd << ">>>>>>>>>>" << std::endl;
             // receive the request
             // | Message_size | Header | Body |
             std::array<uint8_t, 4> message_size_received;
@@ -195,13 +195,15 @@ int main(int argc, char* argv[]) {
             // 3 body
             int32_t message_size;
             message_size = response_body.size() + ((api_key == 75 || api_key == 1 || api_key == 0) ? 5 : 4);
-            std::cout << "message size: "<< message_size << std::endl;
+            LOG_LOCATION << "message size: "<< message_size << std::endl;
             append_big_endian<int32_t>(response, message_size);
             response.insert(response.end(), correlation_id_received.begin(), correlation_id_received.end());
             if (api_key == 75 || api_key == 1 || api_key == 0) response.push_back((uint8_t)(0x00));
             response.insert(response.end(), response_body.begin(), response_body.end());
 
             send_all(client_fd, response.data(), response.size());
+
+            LOG_LOCATION << "<<<<<<<<<<" << "CLIENT_FD: " << client_fd << "<<<<<<<<<<" << std::endl << std::endl;
         }
 
         close(client_fd);
