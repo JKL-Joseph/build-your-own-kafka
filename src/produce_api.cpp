@@ -271,12 +271,20 @@ std::vector<uint8_t> ProduceApi::get_record_batches() {
                 std::cout << "partition_id: " << partition_id << std::endl; // <partition-index>
 
                 std::string path = log_dir + "/" + topic_name + "-" + std::to_string(partition_id) + "/" + "00000000000000000000.log";
+                std::vector<uint8_t> buffer = partition.record_batches_array_raw_data_;
+                std::ofstream file(path, std::ios::binary);
+                if (!file.is_open()) {
+                    LOG_LOCATION << "Failed open file: " << path << std::endl;
+                    continue;
+                }
+                file.write(
+                    reinterpret_cast<const char*>(buffer.data()), 
+                    buffer.size()
+                );
                 LOG_LOCATION << "PATH: " << path << std::endl; 
                 for (auto record : record_batches) {
                     record.print_record_batch();
                 }
-
-
             }
             std::cout << "<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<" << std::endl << std::endl;
         }        
