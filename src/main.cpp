@@ -118,7 +118,7 @@ int main(int argc, char* argv[]) {
             
             recv_all(client_fd, message_size_received.data(), message_size_received.size());
             int32_t message_size_parsed = read_big_endian<int32_t>(message_size_received.data());
-            std::cout << "message_parsed_size: " << message_size_parsed << std::endl;
+            LOG_LOCATION << "message_parsed_size: " << message_size_parsed << std::endl;
             recv_all(client_fd, request_api_key_received.data(), request_api_key_received.size());
             message_size_parsed -= request_api_key_received.size();
             recv_all(client_fd, request_api_api_version_received.data(), request_api_api_version_received.size());
