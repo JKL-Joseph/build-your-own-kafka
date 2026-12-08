@@ -256,22 +256,27 @@ void Produce::RecordBatchProduce::decode(Decoder& decoder, LogType log_type) {
 
 std::vector<uint8_t> ProduceApi::get_record_batches() {
     // path: <log-dir>/<topic-name>-<partition-index>/00000000000000000000.log
+    std::string log_dir = MetadataManager::get_instance().get_log_dir(); // <log-dir>
+
     for (std::shared_ptr<ProduceRequestBody> reqbody : produce_request_body_) {
         std::vector<Topic> topics = reqbody->topics_array_.topics_;
         for (Topic topic : topics) {
-            std::string topic_name = topic.topic_name_;
+            std::string topic_name = topic.topic_name_; // <topic-name>
             std::cout << ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>" << std::endl;
             INFO_LOCATION << "topic_name: " << topic_name << std::endl;
-
             std::vector<Partition> partitions = topic.partitions_array_;
             for (auto partition : partitions) {
                 std::vector<RecordBatchProduce> record_batches = partition.record_batches_array_;
-                std::cout << "partition_id: " << partition.partition_id_ << std::endl;
+                int32_t partition_id = partition.partition_id_;
+                std::cout << "partition_id: " << partition_id << std::endl; // <partition-index>
+
+                std::string path = log_dir + "/" + topic_name + "-" + std::to_string(partition_id) + "/" + "00000000000000000000.log";
+                LOG_LOCATION << "PATH: " << path << std::endl; 
                 for (auto record : record_batches) {
                     record.print_record_batch();
                 }
 
-                
+
             }
             std::cout << "<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<" << std::endl << std::endl;
         }        
