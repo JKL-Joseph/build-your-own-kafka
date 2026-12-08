@@ -272,6 +272,7 @@ std::vector<uint8_t> ProduceApi::get_record_batches() {
             std::cout << "<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<" << std::endl << std::endl;
         }        
     }
+    return {};
 }
 
 void RecordBatchProduce::print_record_batch() { 
