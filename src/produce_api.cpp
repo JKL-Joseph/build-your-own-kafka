@@ -254,7 +254,7 @@ void Produce::RecordBatchProduce::decode(Decoder& decoder, LogType log_type) {
 }
 
 
-std::vector<uint8_t> ProduceApi::get_record_batches() {
+std::vector<uint8_t> ProduceApi::write_record_batches() {
     // path: <log-dir>/<topic-name>-<partition-index>/00000000000000000000.log
     std::string log_dir = MetadataManager::get_instance().get_log_dir(); // <log-dir>
 
@@ -262,13 +262,13 @@ std::vector<uint8_t> ProduceApi::get_record_batches() {
         std::vector<Topic> topics = reqbody->topics_array_.topics_;
         for (Topic topic : topics) {
             std::string topic_name = topic.topic_name_; // <topic-name>
-            std::cout << ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>" << std::endl;
+            LOG_LOCATION << ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>" << std::endl;
             INFO_LOCATION << "topic_name: " << topic_name << std::endl;
             std::vector<Partition> partitions = topic.partitions_array_;
             for (auto partition : partitions) {
                 std::vector<RecordBatchProduce> record_batches = partition.record_batches_array_;
                 int32_t partition_id = partition.partition_id_;
-                std::cout << "partition_id: " << partition_id << std::endl; // <partition-index>
+                // LOG_LOCATION << "partition_id: " << partition_id << std::endl; // <partition-index>
 
                 std::string path = log_dir + "/" + topic_name + "-" + std::to_string(partition_id) + "/" + "00000000000000000000.log";
                 std::vector<uint8_t> buffer = partition.record_batches_array_raw_data_;
@@ -276,22 +276,13 @@ std::vector<uint8_t> ProduceApi::get_record_batches() {
                 if (ret != 0) {
                     continue;
                 }
-                // std::ofstream file(path, std::ios::binary);
-                // if (!file.is_open()) {
-                //     LOG_LOCATION << "Failed open file: " << path << std::endl;
-                //     continue;
-                // }
-                // file.write(
-                //     reinterpret_cast<const char*>(buffer.data()), 
-                //     buffer.size()
-                // );
 
                 LOG_LOCATION << "PATH: " << path << std::endl; 
                 for (auto record : record_batches) {
                     record.print_record_batch();
                 }
             }
-            std::cout << "<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<" << std::endl << std::endl;
+            LOG_LOCATION << "<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<" << std::endl << std::endl;
         }        
     }
     return {};
