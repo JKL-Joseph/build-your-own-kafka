@@ -273,3 +273,30 @@ std::vector<uint8_t> ProduceApi::get_record_batches() {
         }        
     }
 }
+
+void RecordBatchProduce::print_record_batch() { 
+    // std::cout << ">>>>>>>>>>>> RecordBatchI >>>>>>>>>>>>" << std::endl;
+    std::cout << "base_offset: " << base_offset_ << std::endl;
+    std::cout << "batch_length: " << batch_length_ << std::endl;
+    std::cout << "partition_leader_epoch: " << partition_leader_epoch_ << std::endl;
+    printf("magic_byte: 0x%02x\n", magic_byte_);
+    printf("crc: 0x%08x\n", crc_);
+    printf("attributes: 0x%02x\n", attributes_);
+    std::cout << "attributes: " << attributes_ << std::endl;
+    std::cout << "last_offset_delta: " << last_offset_delta_ << std::endl;
+    std::cout << "first_timestamp: " << first_timestamp_ << std::endl;
+    std::cout << "last_timestamp: " << last_timestamp_ << std::endl;
+    printf("producer_id: 0x%016x\n", static_cast<uint64_t>(producer_id_));
+    std::cout << "producer_id: " << producer_id_ << std::endl;
+    std::cout << "producer_epoch: " << producer_epoch_ << std::endl;
+    std::cout << "base_sequence: " << base_sequence_ << std::endl;
+    std::cout << "records_length_: " << records_length_ << std::endl;
+    
+    for (size_t i = 0; i < records_.size(); i++) {
+        printf(">>>>>>>> Record[%ld]: >>>>>>>>\n", i);
+        records_[i].print_record();
+        printf("<<<<<<<< Record[%ld]: <<<<<<<<\n", i);
+    }
+
+    // std::cout << "<<<<<<<<<<<< RecordBatchI <<<<<<<<<<<<" << std::endl;
+}
