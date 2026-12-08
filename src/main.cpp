@@ -157,8 +157,13 @@ int main(int argc, char* argv[]) {
                 }
                 LOG_LOCATION << "debug-1" << std::endl;
                 response_body = build_api_version_res_body(error_code);
-                LOG_LOCATION << "ApiVersions remaining: "
-                 << message_size_parsed << std::endl;
+                LOG_LOCATION << "ApiVersions remaining: " << message_size_parsed << std::endl;
+                if (message_size_parsed > 0) {
+                    LOG_LOCATION << "REMAINING message_size: " << message_size_parsed << std::endl;
+                    std::vector<uint8_t> buff(message_size_parsed);
+                    recv_all(client_fd, buff.data(), buff.size());
+                    LOG_LOCATION << "REMAINING message_size: " << message_size_parsed - buff.size() << std::endl;
+                }
             } else if (api_key == 1) {
                 FetchRequest fetch_request;
                 fetch_request.parse(client_fd);
@@ -201,12 +206,7 @@ int main(int argc, char* argv[]) {
             if (api_key == 75 || api_key == 1 || api_key == 0) response.push_back((uint8_t)(0x00));
             response.insert(response.end(), response_body.begin(), response_body.end());
 
-            if (message_size_parsed > 0) {
-                LOG_LOCATION << "REMAINING message_size: " << message_size_parsed << std::endl;
-                std::vector<uint8_t> buff(message_size_parsed);
-                recv_all(client_fd, buff.data(), buff.size());
-                LOG_LOCATION << "REMAINING message_size: " << message_size_parsed - buff.size() << std::endl;
-            }
+            
             send_all(client_fd, response.data(), response.size());
             LOG_LOCATION << "<<<<<<<<<<" << "CLIENT_FD: " << client_fd << "<<<<<<<<<<" << std::endl << std::endl;
         }
