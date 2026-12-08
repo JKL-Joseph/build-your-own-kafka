@@ -89,7 +89,7 @@ public:
     void parse_produce_request(int client_fd, int32_t message_size);
     std::vector<uint8_t> build_produce_response_body();
     std::vector<uint8_t> get_record_batches();
-    
+    int write_partition_to_disk(const std::string&, const std::vector<uint8_t>&);
 private:    
     std::vector<std::shared_ptr<ProduceRequestBody>> produce_request_body_;
 };

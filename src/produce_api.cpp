@@ -272,15 +272,20 @@ std::vector<uint8_t> ProduceApi::get_record_batches() {
 
                 std::string path = log_dir + "/" + topic_name + "-" + std::to_string(partition_id) + "/" + "00000000000000000000.log";
                 std::vector<uint8_t> buffer = partition.record_batches_array_raw_data_;
-                std::ofstream file(path, std::ios::binary);
-                if (!file.is_open()) {
-                    LOG_LOCATION << "Failed open file: " << path << std::endl;
+                int ret = write_partition_to_disk(path, buffer);
+                if (ret != 0) {
                     continue;
                 }
-                file.write(
-                    reinterpret_cast<const char*>(buffer.data()), 
-                    buffer.size()
-                );
+                // std::ofstream file(path, std::ios::binary);
+                // if (!file.is_open()) {
+                //     LOG_LOCATION << "Failed open file: " << path << std::endl;
+                //     continue;
+                // }
+                // file.write(
+                //     reinterpret_cast<const char*>(buffer.data()), 
+                //     buffer.size()
+                // );
+
                 LOG_LOCATION << "PATH: " << path << std::endl; 
                 for (auto record : record_batches) {
                     record.print_record_batch();
@@ -290,6 +295,19 @@ std::vector<uint8_t> ProduceApi::get_record_batches() {
         }        
     }
     return {};
+}
+
+int ProduceApi::write_partition_to_disk(const std::string& path, const std::vector<uint8_t>& buffer) {
+    std::ofstream file(path, std::ios::binary);
+    if (!file.is_open()) {
+        LOG_LOCATION << "Failed open file: " << path << std::endl;
+        return 1;
+    }
+    file.write(
+        reinterpret_cast<const char*>(buffer.data()), 
+        buffer.size()
+    );
+    return 0;
 }
 
 void RecordBatchProduce::print_record_batch() { 
