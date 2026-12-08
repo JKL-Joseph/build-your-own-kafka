@@ -157,7 +157,8 @@ int main(int argc, char* argv[]) {
                 }
                 LOG_LOCATION << "debug-1" << std::endl;
                 response_body = build_api_version_res_body(error_code);
-                LOG_LOCATION << "debug-2" << std::endl;
+                LOG_LOCATION << "ApiVersions remaining: "
+                 << message_size_parsed << std::endl;
             } else if (api_key == 1) {
                 FetchRequest fetch_request;
                 fetch_request.parse(client_fd);
