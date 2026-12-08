@@ -278,9 +278,9 @@ std::vector<uint8_t> ProduceApi::write_record_batches() {
                 }
 
                 // LOG_LOCATION << "PATH: " << path << std::endl; 
-                for (auto record : record_batches) {
-                    record.print_record_batch();
-                }
+                // for (auto record : record_batches) {
+                //     record.print_record_batch();
+                // }
             }
             // LOG_LOCATION << "<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<" << std::endl << std::endl;
         }        
