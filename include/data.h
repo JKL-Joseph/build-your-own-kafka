@@ -405,6 +405,7 @@ public:
     ConfigFile() = default;
     ~ConfigFile() = default;
 
+    static ConfigFile& get_instance() { static ConfigFile config; return config; }
     void fill_config_path(std::string config_path) {config_path_ = config_path;};
     void fill_log_root_path();
     void print_config();
