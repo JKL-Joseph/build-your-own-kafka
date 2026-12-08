@@ -202,7 +202,9 @@ int main(int argc, char* argv[]) {
             response.insert(response.end(), response_body.begin(), response_body.end());
 
             send_all(client_fd, response.data(), response.size());
-
+            if (message_size_parsed > 0) {
+                continue;
+            }
             LOG_LOCATION << "<<<<<<<<<<" << "CLIENT_FD: " << client_fd << "<<<<<<<<<<" << std::endl << std::endl;
         }
 
