@@ -14,7 +14,7 @@
 #include <fstream>
 #include <optional>
 #define LOG_LOCATION std::cout << "[LOG] " << "[" << __FILE__ << ":" << __LINE__  << "] "
-
+#define INFO_LOCATION std::cout << "[INFO] " << "[" << __FILE__ << ":" << __LINE__  << "] "
 class MetadataManager;
 class FetchRequest;
 struct DescrTopicPartitionReq {
@@ -259,7 +259,7 @@ public:
     ~RawRecord() override = default;
 
     void decode(Decoder& decoder) override {};
-    void print_value() override {};
+    void print_value() override;
     std::vector<uint8_t> get_value_bytes() override {return raw_data_;};
     std::vector<uint8_t> get_raw_data() {return raw_data_;};
 private:

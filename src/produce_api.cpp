@@ -252,3 +252,24 @@ void Produce::RecordBatchProduce::decode(Decoder& decoder, LogType log_type) {
         records_.push_back(record);
     }
 }
+
+
+std::vector<uint8_t> ProduceApi::get_record_batches() {
+    for (std::shared_ptr<ProduceRequestBody> reqbody : produce_request_body_) {
+        std::vector<Topic> topics = reqbody->topics_array_.topics_;
+        for (Topic topic : topics) {
+            std::string topic_name = topic.topic_name_;
+            std::cout << ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>" << std::endl;
+            INFO_LOCATION << "topic_name: " << topic_name << std::endl;
+
+            std::vector<Partition> partitions = topic.partitions_array_;
+            for (auto partition : partitions) {
+                std::vector<RecordBatchProduce> record_batches = partition.record_batches_array_;
+                for (auto record : record_batches) {
+                    record.print_record_batch();
+                }
+            }
+            std::cout << "<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<" << std::endl << std::endl;
+        }        
+    }
+}

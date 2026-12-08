@@ -843,6 +843,15 @@ std::vector<uint8_t> PartitionRecord::get_response_data() {
 RawRecord::RawRecord(int32_t value_length, Decoder& decoder) {
     raw_data_ = decoder.read_bytes(value_length);
 }
+
+void RawRecord::print_value() {
+    INFO_LOCATION << reinterpret_cast<char*>(raw_data_.data(), raw_data_.size());
+    std::cout << ": ";
+    for (auto val : raw_data_) {
+        printf("%02x", val);
+    }
+    std::cout << std::endl;
+}
 // <<<<<<<<<< Value End <<<<<<<<<<
 
 
